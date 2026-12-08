@@ -18,20 +18,23 @@ export function dockDragPosition(position, {top, bottom}) {
   return {x:position.x,y};
 }
 
-// Use the release point and the final direction of travel to resolve lower corners.
-export function sideDockRelease({pointerX, width, dx, dy, lastX, lastY, bottomZone}) {
-  const sign = pointerX <= 28 ? -1 : pointerX >= width - 28 ? 1 : 0;
-  if (!sign || sign * dx < 40 || sign * lastX < 0) return null;
-  if (bottomZone && lastY > 0 && lastY >= Math.abs(lastX)) return null;
-  if (!bottomZone && Math.abs(dy) > Math.abs(dx) && Math.abs(lastY) > Math.abs(lastX)) return null;
+// Either the pointer or the center of the bar can reach the edge first,
+// depending on where the bar was grabbed.
+export function sideDockRelease({pointerX, anchorX, width, dx, direction, bottomZone}) {
+  const sign = Math.sign(dx);
+  if (Math.abs(dx) < 28) return null;
+  const distanceToEdge = x => sign < 0 ? x : width - x;
+  if (distanceToEdge(pointerX) > 48 && distanceToEdge(anchorX) > 56) return null;
+  if (bottomZone && direction === 'down') return null;
   return sign < 0 ? 'left' : 'right';
 }
 
-export function mountControlDock(dock, handle, screen, getScale, {onPlacementChange = () => {}} = {}) {
+export function mountControlDock(dock, handle, screen, getScale, {onPlacementChange = () => {}, onDismissKeyboard} = {}) {
   let position = {x:0,y:0};
   let drag = null;
   let moveFrame = null;
   let placement = 'floating';
+  let keyboard = null;
   const folded = () => placement === 'left' || placement === 'right';
   const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
   const edgeX = side => (side === 'left' ? -1 : 1) * (screen.clientWidth / 2 - 8);
@@ -39,8 +42,13 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
   const defaultLabel = handle.getAttribute('aria-label');
   dock.dataset.placement = placement;
   const status = dock.querySelector('.dock-status');
+  const sideContent = dock.querySelector('.side-dock-content');
   const toolbar = dock.querySelector('.dock-toolbar');
   const regions = [dock.querySelector('.status-content'), toolbar, dock.querySelector('.account-choice')];
+  new ResizeObserver(() => {
+    dock.style.setProperty('--side-width', `${sideContent.offsetWidth}px`);
+  }).observe(sideContent);
+
   function geometry() {
     const inset = parseFloat(getComputedStyle(dock).bottom);
     const lowerHeight = dock.offsetHeight - status.offsetHeight;
@@ -51,11 +59,7 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
   }
   const bottom = () => geometry().bottom;
   function sideMaxY() {
-    const keyboard = screen.parentElement.querySelector('.message-keyboard[data-open="true"][data-editor="message"]');
-    if (!keyboard) return bottom() - 35;
-    const inset = parseFloat(getComputedStyle(dock).bottom);
-    const baseTop = screen.clientHeight - inset - dock.offsetHeight;
-    return screen.clientHeight - keyboard.offsetHeight - status.offsetHeight - 12 - baseTop;
+    return bottom() - (keyboard ? keyboard.offsetHeight + 12 : 35);
   }
   function paint(fold = folded() ? 1 : 0) {
     dock.style.translate = `${position.x}px ${position.y}px`;
@@ -64,7 +68,7 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
     regions[0].inert = !!drag || folded();
   }
 
-  function settle(next, target) {
+  function settle(next, target, anchored = false) {
     const wasSide = folded();
     const beforeHeight = dock.offsetHeight;
     const changed = next !== placement;
@@ -85,13 +89,14 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
       dock.style.translate = `${displayed[0] || 0}px ${(displayed[1] || 0) + delta}px`;
       void dock.offsetWidth;
       dock.style.removeProperty('transition');
-      target = {...target, y:target.y + delta};
+      if (!anchored) target = {...target, y:target.y + delta};
     }
     position = target;
     if (next !== 'bottom') {
-      position.y = clamp(position.y, geometry().top, folded() ? sideMaxY() : bottom() - 1);
+      const {top, snapAt} = geometry();
+      position.y = clamp(position.y, top, folded() ? sideMaxY() : snapAt);
     }
-    handle.setAttribute('aria-label', folded() ? 'Open control bar' : defaultLabel);
+    handle.setAttribute('aria-label', keyboard ? 'Hide keyboard' : folded() ? 'Open control bar' : defaultLabel);
     handle.setAttribute('aria-expanded', String(next === 'floating'));
     dock.dataset.release = next === 'floating' ? 'return' : 'snap';
     paint();
@@ -120,8 +125,8 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
     const dx = raw.x - visible.x;
     const towardCenter = dx * (placement === 'left' ? 1 : -1);
     drag.destination = raw;
-    if (folded() && towardCenter <= 0) {
-      position = {x:visible.x, y:clamp(raw.y, bounds.top, bounds.bottom - 35)};
+    if (folded() && (keyboard || towardCenter <= 0)) {
+      position = {x:visible.x, y:clamp(raw.y, bounds.top, sideMaxY())};
       paint(visibleFold);
       return;
     }
@@ -129,6 +134,7 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
     // Leave some of the narrowing grip in view even if the finger goes past the glass.
     const limit = Math.abs(edgeX('right')) + 5;
     position.x = clamp(position.x, -limit, limit);
+    if (!folded() && position.x !== 0) dock.dataset.peekSide = position.x < 0 ? 'left' : 'right';
     // A second grab may interrupt a snap before the grip has fully folded.
     const carry = (visibleFold - foldAt(visible.x)) * (1 - clamp(Math.abs(dx) / 85, 0, 1));
     paint(clamp(foldAt(position.x) + carry, 0, 1));
@@ -137,11 +143,14 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
     if (!drag) return;
     cancelAnimationFrame(moveFrame);
     move();
-    const {origin, pointerId, destination, bounds, x, y, latestX, latestY, scale, lastX, lastY} = drag;
+    const {origin, pointerId, destination, bounds, x, y, latestX, latestY, scale, direction} = drag;
     const dx = (latestX-x)/scale, dy = (latestY-y)/scale;
     const viewport = screen.getBoundingClientRect();
-    const side = sideDockRelease({pointerX:(latestX-viewport.left)/scale, width:screen.clientWidth,
-      dx, dy, lastX, lastY, bottomZone:destination.y >= bounds.snapAt});
+    const side = sideDockRelease({
+      pointerX:(latestX-viewport.left)/scale,
+      anchorX:screen.clientWidth/2 + destination.x, width:screen.clientWidth,
+      dx, direction, bottomZone:destination.y >= bounds.snapAt,
+    });
     const fromSide = folded();
     const tapped = drag.maxDistance < 6 && Math.hypot(dx,dy) < 6;
     void getComputedStyle(dock).translate;
@@ -150,7 +159,8 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
     if (cancelled || (!fromSide && destination.y < bounds.top)) {
       settle(placement, origin);
     } else if (fromSide && (tapped || (placement === 'left' ? dx : -dx) >= 28)) {
-      settle('floating', {x:0, y:position.y});
+      if (keyboard) onDismissKeyboard();
+      else settle('floating', {x:0, y:position.y});
     } else if (fromSide) {
       settle(placement, {x:edgeX(placement), y:position.y});
     } else if (side) {
@@ -175,7 +185,7 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
     const logicalScale = getScale();
     const bounds = geometry();
     const visible = {x:translation[0] || 0,y:translation[1] || 0};
-    drag = {lastX:0,lastY:0,sampleX:event.clientX,sampleY:event.clientY,maxDistance:0,pointerId:event.pointerId, x:event.clientX, y:event.clientY,
+    drag = {direction:null,sampleX:event.clientX,sampleY:event.clientY,maxDistance:0,pointerId:event.pointerId, x:event.clientX, y:event.clientY,
       latestX:event.clientX, latestY:event.clientY, origin:{...position},
       visible, visibleFold, destination:visible, bounds, scale:logicalScale};
     position = visible;
@@ -186,9 +196,13 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
   });
   function sample(event) {
     const dx = event.clientX - drag.sampleX, dy = event.clientY - drag.sampleY;
-    if (Math.hypot(dx,dy) >= 4 * drag.scale) {
-      drag.lastX = dx; drag.lastY = dy;
-      drag.sampleX = event.clientX; drag.sampleY = event.clientY;
+    // Use a deliberate movement segment to decide whether a lower corner
+    // should snap sideways or down. Small corrections at release don't count.
+    if (Math.hypot(dx,dy) >= 22 * drag.scale) {
+      if (dy > Math.abs(dx) * 1.25) drag.direction = 'down';
+      else if (Math.abs(dx) > Math.abs(dy)) drag.direction = 'across';
+      drag.sampleX = event.clientX;
+      drag.sampleY = event.clientY;
     }
     drag.maxDistance = Math.max(drag.maxDistance, Math.hypot(event.clientX-drag.x,event.clientY-drag.y)/drag.scale);
   }
@@ -204,6 +218,12 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
     drag.latestX = event.clientX; drag.latestY = event.clientY;
     finish();
   });
+  // The grip already handles taps on pointerup. On touch screens, suppress
+  // the follow-up click so it can't hit a button exposed by opening the bar.
+  dock.addEventListener('touchend', event => {
+    const control = event.target.closest('button,input,textarea,a');
+    if (!control || control === handle) event.preventDefault();
+  }, {passive:false});
   dock.addEventListener('pointercancel', () => finish(true));
   dock.addEventListener('lostpointercapture', () => finish(true));
   window.addEventListener('blur', () => finish(true));
@@ -214,6 +234,7 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
   // The grip remains usable with a keyboard; pointer clicks only pick it up.
   handle.addEventListener('click', event => {
     if (event.detail !== 0 || drag) return;
+    if (keyboard) { onDismissKeyboard(); return; }
     if (placement === 'floating') settle('bottom', {x:0,y:bottom()});
     else reveal();
   });
@@ -221,11 +242,20 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
     if (!['ArrowLeft','ArrowRight'].includes(event.key) || handle.disabled) return;
     event.preventDefault();
     event.stopPropagation();
+    if (keyboard) return;
     const side = event.key === 'ArrowLeft' ? 'left' : 'right';
     if (folded() && side !== placement) reveal();
     else dockToSide(side);
   });
   return {
+    setKeyboard(panel, tuckOnClose) {
+      if (panel === keyboard) return;
+      finish(true);
+      keyboard = panel;
+      if (panel) settle('right', {x:edgeX('right'), y:bottom()}, true);
+      else if (tuckOnClose) settle('bottom', {x:0, y:bottom()}, true);
+      else settle('floating', {x:0, y:0}, true);
+    },
     cancelDrag() { finish(true); },
     tuck() {
       finish(true);

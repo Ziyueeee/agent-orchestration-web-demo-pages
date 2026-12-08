@@ -10,9 +10,9 @@
   <link rel="stylesheet" href="natural-island.css?v=waiting-breath-1">
   <link rel="stylesheet" href="instagram.css?v=native-island-1">
   <link rel="stylesheet" href="liquid-glass.css?v=walkthrough-1">
-  <link rel="stylesheet" href="control-dock.css?v=inner-side-grip-1">
+  <link rel="stylesheet" href="control-dock.css?v=disabled-play-1">
   <link rel="stylesheet" href="text-swap.css?v=text-swap-1">
-  <link rel="stylesheet" href="message.css?v=return-to-agent-1">
+  <link rel="stylesheet" href="message.css?v=keyboard-edge-1">
   <link rel="stylesheet" href="agent-cursor.css?v=glass-cursor-1">
   <link rel="stylesheet" href="showcase-a.css?v=1">
   <link rel="stylesheet" href="showcase-curtain.css?v=curtain-motion-1">
@@ -69,8 +69,11 @@
                   <div class="dock-status-surface" aria-hidden="true"></div>
                   <img class="dock-shoulder dock-shoulder-left" src="assets/toolbar-shoulder-left.svg" alt="">
                   <img class="dock-shoulder dock-shoulder-right" src="assets/toolbar-shoulder-right.svg" alt="">
-                  <button type="button" class="drag-handle" id="drag-handle" aria-label="Drag the control bar" title="Drag to either side or the bottom to dock. Tap a side grip or pull inward to open. Arrow keys dock left or right."><span class="drag-grip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="side-prompt" aria-hidden="true">Action Required</span></button>
-                  <button type="button" class="side-return" id="side-return">Return to Agent</button>
+                  <button type="button" class="drag-handle" id="drag-handle" aria-label="Drag the control bar" title="Drag to either side or the bottom to dock. Tap a side grip or pull inward to open. Arrow keys dock left or right."><span class="drag-grip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+                  <div class="side-dock-content">
+                    <span class="side-prompt" aria-hidden="true">Action Required</span>
+                    <button type="button" class="side-return" id="side-return">Return to Agent</button>
+                  </div>
                   <div class="status-content"><span class="status-mark" id="status-mark"></span><span class="status-text t-text-swap" id="status-text"></span><button class="status-toggle" id="status-toggle" aria-label="Pause agent"></button></div>
                   <div class="account-choice" id="account-choice" role="dialog" aria-modal="false" aria-labelledby="account-question" hidden inert>
                     <div class="account-question-card">
@@ -98,6 +101,6 @@
   <button class="exit-presentation" id="exit-presentation"><span data-icon="minimize"></span>Exit presentation <kbd>Esc</kbd></button>
   <script type="module" src="showcase-background.js?v=1"></script>
   <script type="module" src="curtain-background.js?v=curtain-motion-1"></script>
-  <script type="module" src="app.js?v=monochrome-handoff-1"></script>
+  <script type="module" src="app.js?v=disabled-play-1"></script>
 </body>
 </html>

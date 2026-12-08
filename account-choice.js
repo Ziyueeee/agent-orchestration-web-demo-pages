@@ -30,12 +30,14 @@ export function mountAccountChoice(root, getScale) {
       panel.querySelector('#account-question').textContent = open === 'message' ? 'What content do you want to send?' : 'Which account would you like to follow?';
       panel.querySelector('#account-options').hidden = open === 'message';
     }
-    toggle.hidden = open;
-    panel.inert = !open;
-    panel.setAttribute('aria-hidden', String(!open));
     // Move focus out before closing the non-modal dialog; no focus trap keeps
     // Take Control and Add Info available while a choice is pending.
-    if (!open && panel.contains(document.activeElement)) toggle.focus({preventScroll:true});
+    if (!open && panel.contains(document.activeElement)) {
+      const target = toggle.disabled ? root.querySelector('.drag-handle') : toggle;
+      target.focus({preventScroll:true});
+    }
+    panel.inert = !open;
+    panel.setAttribute('aria-hidden', String(!open));
     const settle = () => {
       if (generation !== version) return;
       panel.hidden = !open;

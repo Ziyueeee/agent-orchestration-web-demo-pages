@@ -3,9 +3,9 @@ import {accounts, accountFor} from './accounts.js';
 import {mountBorderBeam} from './border-beam.js?v=waiting-pulse-2';
 import {mountNaturalIsland} from './natural-island.js?v=waiting-breath-1';
 import {executionStatus} from './execution-status.js?v=message-handoff-1';
-import {mountControlDock} from './control-dock.js?v=manual-side-return-2';
+import {mountControlDock} from './control-dock.js?v=side-dock-2';
 import {mountTextSwap} from './text-swap.js?v=text-swap-1';
-import {mountAccountChoice} from './account-choice.js?v=inline-action-required-1';
+import {mountAccountChoice} from './account-choice.js?v=disabled-play-1';
 import {mountMessageKeyboard} from './message-compose.js?v=info-keyboard-1';
 import {mountAgentCursor} from './agent-cursor.js?v=glass-cursor-1';
 
@@ -86,10 +86,10 @@ let resumeAfterInfo = false;
 let renderKey = '';
 let scale = 1;
 let previousDockPrompt = false;
-let previousDockInfo = false;
 const accountChoice = mountAccountChoice($('dock-status'), () => scale);
 const controlDock = mountControlDock($('dock'), $('drag-handle'), $('dock-viewport'), () => scale, {
   onPlacementChange:()=>syncDockPrompt(),
+  onDismissKeyboard:dismissKeyboard,
 });
 const messageKeyboard = mountMessageKeyboard($('message-keyboard'), {
   onEdit:text=>dispatch({type:'EDIT_MESSAGE',text}),
@@ -107,6 +107,7 @@ const messageKeyboard = mountMessageKeyboard($('message-keyboard'), {
   onDismiss:dismissKeyboard,
   onVisibility(visible) {
     $('phone-screen').dataset.keyboard = String(visible);
+    controlDock.setKeyboard(visible ? $('message-keyboard') : null, state.mode === 'manual');
   },
   onNotice:toast,
 });
@@ -135,7 +136,6 @@ function dispatch(event) {
   if (!infoOpen && (state.mode !== 'manual' || state.step !== 5 || screen !== 'mirror')) messageKeyboard.close({immediate:['JUMP','REPLAY'].includes(event.type)});
   // Tuck once on handover; manual interactions can keep a pulled-up bar open.
   if (state.mode === 'manual' && previous.mode !== 'manual') controlDock.tuck();
-  if (state.mode === 'manual' && state.step === 5 && ['TAKEOVER','OPEN_MESSAGE'].includes(event.type)) openMessageKeyboard();
   if (innerWidth <= 760 && ['START','REPLAY','JUMP'].includes(event.type)) {
     document.querySelector('.stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
   }
@@ -248,7 +248,6 @@ function messageView() {
 function openMessageKeyboard() {
   if(infoOpen||state.mode!=='manual'||state.step!==5||screen!=='mirror')return;
   naturalIsland.collapseExpanded();
-  controlDock.tuck();
   messageKeyboard.open({draft:state.messageDraft,recipient:accountFor(state).name});
 }
 
@@ -262,7 +261,9 @@ function syncDockPrompt() {
   const dock = $('dock');
   dock.toggleAttribute('data-attention', Boolean(prompt) && !infoOpen);
   const sideReturn = $('side-return');
-  sideReturn.inert = state.mode !== 'manual' || !controlDock.isSideDocked();
+  dock.toggleAttribute('data-note', infoOpen);
+  dock.querySelector('.side-prompt').textContent = infoOpen ? 'You are in control' : 'Action Required';
+  sideReturn.inert = infoOpen || state.mode !== 'manual' || !controlDock.isSideDocked();
   sideReturn.setAttribute('aria-hidden', String(sideReturn.inert));
   accountChoice.update(!infoOpen && dock.dataset.placement === 'floating' && prompt,
     {immediate:infoOpen || controlDock.isSideDocked() || screen !== 'mirror'});
@@ -275,6 +276,7 @@ function render() {
   const isComplete = state.mode === 'complete';
   const choosing = isAccountChoice(state);
   const messagePrompt = isMessagePrompt(state);
+  const actionRequired = choosing || messagePrompt;
   const account = accountFor(state);
   $('phone-screen').dataset.mode = state.mode;
   $('phone-screen').dataset.step = state.step;
@@ -305,27 +307,18 @@ function render() {
   $('island-control').disabled = !status.action || infoOpen;
   $('island-control').setAttribute('aria-label',status.actionLabel);
   $('status-toggle').innerHTML = isManual ? '<span>Return to Agent</span>' : icon(state.mode==='auto'?'pause':isComplete?'check':'play');
-  $('status-toggle').disabled = isComplete || infoOpen;
-  $('status-toggle').setAttribute('aria-label',state.mode==='auto'?'Pause agent':isManual?'Return to agent':'Resume agent');
+  $('status-toggle').disabled = isComplete || infoOpen || actionRequired;
+  $('status-toggle').setAttribute('aria-label',state.mode==='auto'?'Pause agent':isManual?'Return to agent':actionRequired?'Waiting for your input':'Resume agent');
   $('take-control').innerHTML = `<img src="assets/${isManual?'agent-control':'toolbar-take-control'}.svg" alt=""><span>${isManual?'Agent Control':'Take Control'}</span>`;
   $('take-control').disabled = isComplete;
   $('add-info').disabled = isComplete;
-  $('drag-handle').disabled = infoOpen;
   $('app-screen').inert = infoOpen;
-  $('dock-toolbar').hidden = infoOpen;
   const dockPrompt = choosing ? 'account' : messagePrompt ? 'message' : false;
   const newPrompt = dockPrompt && dockPrompt !== previousDockPrompt;
-  if (infoOpen !== previousDockInfo) {
-    controlDock.cancelDrag();
-    const viewport = $('dock-viewport');
-    if (infoOpen) $('message-keyboard').prepend(viewport);
-    else $('phone-screen').insertBefore(viewport, document.querySelector('.home-indicator'));
-  }
   if (newPrompt) controlDock.cancelDrag();
   syncDockPrompt();
   if (newPrompt && !controlDock.isSideDocked()) controlDock.reveal();
   previousDockPrompt = dockPrompt;
-  previousDockInfo = infoOpen;
   const key = `${screen}|${state.step}|${state.following}|${state.query}|${state.account}|${state.sentMessage}|${screen==='task'?state.mode+state.info:state.mode==='manual'?'manual':'agent'}`;
   if (key !== renderKey) {
     renderKey = key;
@@ -401,11 +394,12 @@ function dismissKeyboard() {
   else messageKeyboard.close();
 }
 function closeInfo() {
+  infoOpen = false;
   messageKeyboard.close();
-  infoOpen = false;render();
+  render();
   if(resumeAfterInfo && state.mode==='paused') dispatch({type:'RESUME'});
   resumeAfterInfo = false;
-  $('add-info').focus({preventScroll:true});
+  $(state.mode === 'manual' ? 'status-toggle' : 'add-info').focus({preventScroll:true});
 }
 $('play').addEventListener('click',togglePlayback);
 $('replay').addEventListener('click',()=>dispatch({type:'REPLAY'}));
