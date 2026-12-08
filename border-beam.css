@@ -1,0 +1,44 @@
+/* Visual parameters are adapted from the previously delivered BorderBeam.kt. */
+.edge-light {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 220ms;
+}
+.beam-baseline {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(255 255 255 / .09);
+  border-radius: inherit;
+}
+.beam-layer {
+  position: absolute;
+  inset: 0;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-mode: alpha;
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+}
+.beam-glow-envelope { position:absolute; inset:0; border-radius:inherit; opacity:1; }
+.beam-rotor {
+  position: absolute;
+  width: 1000px;
+  height: 1000px;
+  left: calc(50% - 500px);
+  top: calc(50% - 500px);
+}
+.beam-rotor::before,.beam-rotor::after { content:''; position:absolute; inset:0; transition:opacity 320ms ease-in-out; }
+.beam-rotor::before { background-image:var(--beam-active-gradient); opacity:1; }
+.beam-rotor::after { background-image:var(--beam-warning-gradient); opacity:0; }
+.phone-screen[data-mode="auto"] .edge-light,
+.phone-screen[data-mode="paused"] .edge-light { opacity: 1; }
+.phone-screen[data-mode="paused"] .beam-rotor::before { opacity:0; }
+.phone-screen[data-mode="paused"] .beam-rotor::after { opacity:1; }
+.phone-screen[data-mode="paused"] .beam-baseline { border-color:rgb(246 69 15 / .12); }
+@media (prefers-reduced-motion: reduce) {
+  .beam-rotor::before,.beam-rotor::after { transition:none; }
+}

@@ -1,0 +1,40 @@
+/* Standalone A presentation. The original page and its phone styling remain shared. */
+body.presentation.showcase-a {
+  min-height: 100svh;
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(ellipse 30vw 53vh at -4% 20%, #a9b1db58, transparent 100%),
+    radial-gradient(ellipse 31vw 54vh at 104% 78%, #9dc5e05c, transparent 100%),
+    radial-gradient(ellipse 31vw 45vh at 8% 104%, #d6c9e352, transparent 100%),
+    radial-gradient(ellipse 42vw 66vh at 50% 49%, #ffffff9c, transparent 85%),
+    var(--showcase-a-image,
+      radial-gradient(ellipse 55vw 85vh at 1% 10%, #b7c8e5a8, transparent 78%),
+      radial-gradient(ellipse 56vw 76vh at 99% 85%, #d6c9e3a1, transparent 82%),
+      linear-gradient(145deg, #e7eff4, #f8fafc 55%, #dce7f0));
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+body.presentation.showcase-a .stage::before { display: none; }
+body.presentation.showcase-a .stage-label,
+body.presentation.showcase-a .stage-caption > span:first-child { color: #5b667a; }
+body.presentation.showcase-a .stage-caption > span:last-child { color: #7e8ca3; }
+body.presentation.showcase-a .live-dot { background: #8299b8; }
+body.presentation.showcase-a .stage-tag {
+  color: #62728a;
+  background: #ffffffa6;
+  border: 1px solid #ffffffbd;
+  border-radius: 100px;
+  box-shadow: 0 2px 12px #778eb019;
+}
+body.presentation.showcase-a .exit-presentation {
+  color: #53627b;
+  background: #ffffff8f;
+  border: 1px solid #ffffffb8;
+  border-radius: 100px;
+  box-shadow: 0 3px 18px #6f85a01a;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+body.presentation.showcase-a .exit-presentation kbd { color: #8290a4; }

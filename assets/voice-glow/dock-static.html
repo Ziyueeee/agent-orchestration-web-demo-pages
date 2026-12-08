@@ -1,0 +1,310 @@
+<style>
+@property --vb-opacity--R0- {
+  syntax: "<number>";
+  initial-value: 0;
+  inherits: true;
+}
+
+[data-voice-beam="-R0-"] {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  --vb-h--R0-: 0.8;
+  --vb-w--R0-: 1;
+  --vb-x0--R0-: 0px;
+  --vb-l0--R0-: 1;
+  --vb-y0--R0-: 0px;
+  --vb-x1--R0-: -36px;
+  --vb-l1--R0-: 1;
+  --vb-y1--R0-: 0px;
+  --vb-x2--R0-: 36px;
+  --vb-l2--R0-: 1;
+  --vb-y2--R0-: 0px;
+  --vb-x3--R0-: -72px;
+  --vb-l3--R0-: 1;
+  --vb-y3--R0-: 0px;
+  --vb-x4--R0-: 72px;
+  --vb-l4--R0-: 1;
+  --vb-y4--R0-: 0px;
+  --vb-x5--R0-: -108px;
+  --vb-l5--R0-: 1;
+  --vb-y5--R0-: 0px;
+  --vb-x6--R0-: 108px;
+  --vb-l6--R0-: 1;
+  --vb-y6--R0-: 0px;
+  --vb-glow--R0-: 0.4;
+  --vb-z--R0-: 1;
+  --vb-cx--R0-: 0px;
+  --vb-cy--R0-: 0px;
+  --vb-bh--R0-: 0px;
+  --vb-bendA--R0-: 0;
+  --vb-mw--R0-: 1;
+  --vb-hue--R0-: 0deg;
+  --vb-level--R0-: 0;
+}
+
+[data-voice-beam="-R0-"][data-active] {
+  animation: vb-fade-in--R0- 0.6s ease forwards;
+}
+
+[data-voice-beam="-R0-"][data-fading] {
+  animation: vb-fade-out--R0- 0.5s ease forwards;
+}
+
+/* Stroke — the colours painted into the 1px edge ring, masked to the centred ellipse. */
+[data-voice-beam="-R0-"][data-active]::after,
+[data-voice-beam="-R0-"][data-fading]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: calc(19px * var(--vb-z--R0-, 1));
+  padding: calc(1px * var(--vb-z--R0-, 1));
+  clip-path: inset(0 round calc(20px * var(--vb-z--R0-, 1)));
+  background:
+    radial-gradient(ellipse calc(16.2px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(12.2px * var(--vb-h--R0-) * var(--vb-z--R0-, 1)) at calc(50% + var(--vb-cx--R0-) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (2px + var(--vb-cy--R0-)) * var(--vb-z--R0-, 1)), rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.22) 35%, transparent 70%),
+    radial-gradient(ellipse calc(87px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(39px * var(--vb-h--R0-) * var(--vb-l0--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x0--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (2px + var(--vb-y0--R0-)) * var(--vb-z--R0-, 1)), rgb(115, 91, 255) 0%, transparent 75%),
+    radial-gradient(ellipse calc(63px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(34px * var(--vb-h--R0-) * var(--vb-l1--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x1--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (2px + var(--vb-y1--R0-)) * var(--vb-z--R0-, 1)), rgb(165, 83, 255) 0%, transparent 75%),
+    radial-gradient(ellipse calc(63px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(34px * var(--vb-h--R0-) * var(--vb-l2--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x2--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (2px + var(--vb-y2--R0-)) * var(--vb-z--R0-, 1)), rgb(74, 110, 255) 0%, transparent 75%),
+    radial-gradient(ellipse calc(56px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(27px * var(--vb-h--R0-) * var(--vb-l3--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x3--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (2px + var(--vb-y3--R0-)) * var(--vb-z--R0-, 1)), rgb(216, 89, 245) 0%, transparent 75%),
+    radial-gradient(ellipse calc(56px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(27px * var(--vb-h--R0-) * var(--vb-l4--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x4--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (2px + var(--vb-y4--R0-)) * var(--vb-z--R0-, 1)), rgb(30, 126, 255) 0%, transparent 75%),
+    radial-gradient(ellipse calc(49px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(22px * var(--vb-h--R0-) * var(--vb-l5--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x5--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (2px + var(--vb-y5--R0-)) * var(--vb-z--R0-, 1)), rgb(255, 95, 220) 0%, transparent 75%),
+    radial-gradient(ellipse calc(49px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(22px * var(--vb-h--R0-) * var(--vb-l6--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x6--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (2px + var(--vb-y6--R0-)) * var(--vb-z--R0-, 1)), rgb(153, 198, 255) 0%, transparent 75%);
+  -webkit-mask:
+    radial-gradient(ellipse calc(214.2px * var(--vb-w--R0-) * var(--vb-mw--R0-) * var(--vb-z--R0-, 1)) calc((63.4px * var(--vb-h--R0-) + var(--vb-bh--R0-)) * var(--vb-z--R0-, 1)) at calc(50% + var(--vb-cx--R0-) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + var(--vb-cy--R0-) * var(--vb-z--R0-, 1)), white 0%, rgba(255, 255, 255, 0.5) 45%, transparent 100%),
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: source-in, xor;
+  mask:
+    radial-gradient(ellipse calc(214.2px * var(--vb-w--R0-) * var(--vb-mw--R0-) * var(--vb-z--R0-, 1)) calc((63.4px * var(--vb-h--R0-) + var(--vb-bh--R0-)) * var(--vb-z--R0-, 1)) at calc(50% + var(--vb-cx--R0-) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + var(--vb-cy--R0-) * var(--vb-z--R0-, 1)), white 0%, rgba(255, 255, 255, 0.5) 45%, transparent 100%),
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: intersect, exclude;
+  pointer-events: none;
+  /* Its own compositing layer: WebKit otherwise re-rasterizes the
+     filtered layer into the parent every frame on the CPU (a phone-sized
+     host runs at a sixth of the frame rate without this). */
+  will-change: transform;
+  z-index: 2;
+  opacity: calc(var(--vb-opacity--R0-, 1) * var(--vb-glow--R0-) * 0.00 * var(--voice-stroke-opacity, 1) * var(--voice-strength, 1));
+  filter: hue-rotate(calc(var(--voice-hue-base, 5deg) + var(--vb-hue--R0-))) brightness(1.04) saturate(1.30);
+}
+
+/* Inner glow — soft light inside the element, faded off at the corners.
+   With distortion on, this copy is clipped to ABOVE the band line (the
+   polygon the driver writes each frame) and a mirror layer below carries
+   the displacement filter, so only the glow under the line warps. */
+[data-voice-beam="-R0-"][data-active]::before,
+[data-voice-beam="-R0-"][data-fading]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: calc(20px * var(--vb-z--R0-, 1));
+  background: radial-gradient(ellipse calc(78px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(34px * var(--vb-h--R0-) * var(--vb-l0--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x0--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (0px + var(--vb-y0--R0-)) * var(--vb-z--R0-, 1)), rgba(115, 91, 255, 0.46) 0%, transparent 75%),
+    radial-gradient(ellipse calc(57px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(29px * var(--vb-h--R0-) * var(--vb-l1--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x1--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (0px + var(--vb-y1--R0-)) * var(--vb-z--R0-, 1)), rgba(165, 83, 255, 0.46) 0%, transparent 75%),
+    radial-gradient(ellipse calc(57px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(29px * var(--vb-h--R0-) * var(--vb-l2--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x2--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (0px + var(--vb-y2--R0-)) * var(--vb-z--R0-, 1)), rgba(74, 110, 255, 0.46) 0%, transparent 75%),
+    radial-gradient(ellipse calc(51px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(23px * var(--vb-h--R0-) * var(--vb-l3--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x3--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (0px + var(--vb-y3--R0-)) * var(--vb-z--R0-, 1)), rgba(216, 89, 245, 0.46) 0%, transparent 75%),
+    radial-gradient(ellipse calc(51px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(23px * var(--vb-h--R0-) * var(--vb-l4--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x4--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (0px + var(--vb-y4--R0-)) * var(--vb-z--R0-, 1)), rgba(30, 126, 255, 0.46) 0%, transparent 75%),
+    radial-gradient(ellipse calc(44px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(19px * var(--vb-h--R0-) * var(--vb-l5--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x5--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (0px + var(--vb-y5--R0-)) * var(--vb-z--R0-, 1)), rgba(255, 95, 220, 0.46) 0%, transparent 75%),
+    radial-gradient(ellipse calc(44px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(19px * var(--vb-h--R0-) * var(--vb-l6--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x6--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (0px + var(--vb-y6--R0-)) * var(--vb-z--R0-, 1)), rgba(153, 198, 255, 0.46) 0%, transparent 75%);
+  box-shadow: inset 0 0 calc(8.1px * var(--vb-z--R0-, 1)) 1px rgba(0, 0, 0, 0.08);
+  -webkit-mask-image:
+    radial-gradient(ellipse calc(214.2px * var(--vb-w--R0-) * var(--vb-mw--R0-) * var(--vb-z--R0-, 1)) calc((63.4px * var(--vb-h--R0-) + var(--vb-bh--R0-)) * var(--vb-z--R0-, 1)) at calc(50% + var(--vb-cx--R0-) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + var(--vb-cy--R0-) * var(--vb-z--R0-, 1)), white 0%, rgba(255, 255, 255, 0.5) 45%, rgba(255, 255, 255, 0.3) 85%, transparent 100%),
+    linear-gradient(white, transparent calc(25.2px * var(--vb-z--R0-, 1)), transparent calc(100% - 25.2px * var(--vb-z--R0-, 1)), white),
+    linear-gradient(to right, white, transparent calc(25.2px * var(--vb-z--R0-, 1)), transparent calc(100% - 25.2px * var(--vb-z--R0-, 1)), white);
+  -webkit-mask-composite: source-in, source-over;
+  mask-image:
+    radial-gradient(ellipse calc(214.2px * var(--vb-w--R0-) * var(--vb-mw--R0-) * var(--vb-z--R0-, 1)) calc((63.4px * var(--vb-h--R0-) + var(--vb-bh--R0-)) * var(--vb-z--R0-, 1)) at calc(50% + var(--vb-cx--R0-) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + var(--vb-cy--R0-) * var(--vb-z--R0-, 1)), white 0%, rgba(255, 255, 255, 0.5) 45%, rgba(255, 255, 255, 0.3) 85%, transparent 100%),
+    linear-gradient(white, transparent calc(25.2px * var(--vb-z--R0-, 1)), transparent calc(100% - 25.2px * var(--vb-z--R0-, 1)), white),
+    linear-gradient(to right, white, transparent calc(25.2px * var(--vb-z--R0-, 1)), transparent calc(100% - 25.2px * var(--vb-z--R0-, 1)), white);
+  mask-composite: intersect, add;
+  pointer-events: none;
+  /* Its own compositing layer: WebKit otherwise re-rasterizes the
+     filtered layer into the parent every frame on the CPU (a phone-sized
+     host runs at a sixth of the frame rate without this). */
+  will-change: transform;
+  z-index: 1;
+  clip-path: inset(0 round 20px);
+  opacity: calc(var(--vb-opacity--R0-, 1) * var(--vb-glow--R0-) * 0.20 * var(--voice-inner-opacity, 1) * var(--voice-strength, 1));
+  filter: hue-rotate(calc(var(--voice-hue-base, 5deg) + var(--vb-hue--R0-))) brightness(1.04) saturate(1.30);
+}
+
+
+/* Bloom — the blurred halo, tallest of the three, above the content. */
+[data-voice-beam="-R0-"] [data-voice-beam-bloom],
+[data-voice-beam="-R0-"] [data-voice-beam-warp] {
+  display: none;
+  position: absolute;
+  inset: 0;
+  border-radius: calc(19px * var(--vb-z--R0-, 1));
+  pointer-events: none;
+  /* Its own compositing layer: WebKit otherwise re-rasterizes the
+     filtered layer into the parent every frame on the CPU (a phone-sized
+     host runs at a sixth of the frame rate without this). */
+  will-change: transform;
+  opacity: 0;
+}
+
+[data-voice-beam="-R0-"] [data-voice-beam-bloom],
+[data-voice-beam="-R0-"] [data-voice-beam-warp="bloom"] {
+  -webkit-mask: radial-gradient(ellipse calc(252px * var(--vb-w--R0-) * var(--vb-mw--R0-) * var(--vb-z--R0-, 1)) calc((128.7px * var(--vb-h--R0-) + var(--vb-bh--R0-)) * var(--vb-z--R0-, 1)) at calc(50% + var(--vb-cx--R0-) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + var(--vb-cy--R0-) * var(--vb-z--R0-, 1)), white 0%, rgba(255, 255, 255, 0.5) 35%, transparent 100%);
+  mask: radial-gradient(ellipse calc(252px * var(--vb-w--R0-) * var(--vb-mw--R0-) * var(--vb-z--R0-, 1)) calc((128.7px * var(--vb-h--R0-) + var(--vb-bh--R0-)) * var(--vb-z--R0-, 1)) at calc(50% + var(--vb-cx--R0-) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + var(--vb-cy--R0-) * var(--vb-z--R0-, 1)), white 0%, rgba(255, 255, 255, 0.5) 35%, transparent 100%);
+  background: radial-gradient(ellipse calc(100px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(53px * var(--vb-h--R0-) * var(--vb-l0--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x0--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (0px + var(--vb-y0--R0-)) * var(--vb-z--R0-, 1)), rgba(115, 91, 255, 0.70) 0%, transparent 77%),
+    radial-gradient(ellipse calc(73px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(46px * var(--vb-h--R0-) * var(--vb-l1--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x1--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (0px + var(--vb-y1--R0-)) * var(--vb-z--R0-, 1)), rgba(165, 83, 255, 0.70) 0%, transparent 77%),
+    radial-gradient(ellipse calc(73px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(46px * var(--vb-h--R0-) * var(--vb-l2--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x2--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (0px + var(--vb-y2--R0-)) * var(--vb-z--R0-, 1)), rgba(74, 110, 255, 0.70) 0%, transparent 77%),
+    radial-gradient(ellipse calc(65px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(37px * var(--vb-h--R0-) * var(--vb-l3--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x3--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (0px + var(--vb-y3--R0-)) * var(--vb-z--R0-, 1)), rgba(216, 89, 245, 0.70) 0%, transparent 77%),
+    radial-gradient(ellipse calc(65px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(37px * var(--vb-h--R0-) * var(--vb-l4--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x4--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (0px + var(--vb-y4--R0-)) * var(--vb-z--R0-, 1)), rgba(30, 126, 255, 0.70) 0%, transparent 77%),
+    radial-gradient(ellipse calc(57px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(30px * var(--vb-h--R0-) * var(--vb-l5--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x5--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (0px + var(--vb-y5--R0-)) * var(--vb-z--R0-, 1)), rgba(255, 95, 220, 0.70) 0%, transparent 77%),
+    radial-gradient(ellipse calc(57px * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(30px * var(--vb-h--R0-) * var(--vb-l6--R0-) * var(--vb-z--R0-, 1)) at calc(50% + (var(--vb-cx--R0-) + var(--vb-x6--R0-)) * var(--vb-w--R0-) * var(--vb-z--R0-, 1)) calc(100% + (0px + var(--vb-y6--R0-)) * var(--vb-z--R0-, 1)), rgba(153, 198, 255, 0.70) 0%, transparent 77%);
+  z-index: 3;
+}
+
+[data-voice-beam="-R0-"][data-active] [data-voice-beam-bloom],
+[data-voice-beam="-R0-"][data-fading] [data-voice-beam-bloom] {
+  display: block;
+  clip-path: inset(0 round 20px);
+  opacity: calc(var(--vb-opacity--R0-, 1) * var(--vb-glow--R0-) * 0.06 * var(--voice-bloom-opacity, 1) * var(--voice-strength, 1));
+  filter: blur(calc(11.7px * var(--vb-z--R0-, 1))) hue-rotate(calc(var(--voice-hue-base, 5deg) + var(--vb-hue--R0-))) brightness(1.04) saturate(1.30);
+}
+
+
+/* Epicentre — a soft white wash at the source, under the band line (the
+   driver's clip; unclipped when no line is drawn), sitting above every
+   glow layer and the band's halo so the centre reads lighter than the
+   band (same z as the band canvases, painted after them). Sized by the voice like the
+   other layers; off unless `coreLight` is set (the light theme sets it).
+   Up to 1 it is the wash's opacity; past 1 the solid white core widens
+   too, for a centre that stays lighter than a strong band. It follows the
+   glow's presence but not `strength`, which would only dim it. */
+
+/* Band — the canvas the driver draws the bend's contour on: an organic
+   bell with chromatic fringes. Fades with the root, follows the strength
+   and turns with the hue drift like the other layers. */
+[data-voice-beam="-R0-"] [data-voice-beam-band],
+[data-voice-beam="-R0-"] [data-voice-beam-band-halo] {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  /* Its own compositing layer: WebKit otherwise re-rasterizes the
+     filtered layer into the parent every frame on the CPU (a phone-sized
+     host runs at a sixth of the frame rate without this). */
+  will-change: transform;
+  z-index: 4;
+}
+
+[data-voice-beam="-R0-"][data-active] [data-voice-beam-band],
+[data-voice-beam="-R0-"][data-fading] [data-voice-beam-band],
+[data-voice-beam="-R0-"][data-active] [data-voice-beam-band-halo],
+[data-voice-beam="-R0-"][data-fading] [data-voice-beam-band-halo] {
+  display: block;
+  opacity: calc(var(--vb-opacity--R0-, 1) * var(--voice-band-opacity, 1) * var(--voice-strength, 1));
+  /* The blur vars are 0 where the canvas blurs its own strokes; where the
+     2D context has no filter (WebKit) the driver sets them and the layers
+     are blurred here instead — the ridge on the band canvas, its wider
+     halo on the canvas beneath. */
+  filter: blur(var(--vb-band-blur--R0-, 0px)) hue-rotate(calc(var(--voice-hue-base, 5deg) + var(--vb-hue--R0-))) brightness(1.04) saturate(1.30);
+}
+
+[data-voice-beam="-R0-"][data-active] [data-voice-beam-band-halo],
+[data-voice-beam="-R0-"][data-fading] [data-voice-beam-band-halo] {
+  filter: blur(var(--vb-band-halo-blur--R0-, 0px)) hue-rotate(calc(var(--voice-hue-base, 5deg) + var(--vb-hue--R0-))) brightness(1.04) saturate(1.30);
+}
+
+/* Resolution. The soft layers — inner light and its warp mirror, bloom and
+   its mirror, the epicentre — are rastered at half size and scaled back
+   up by the compositor: the box is halved, every length inside rides the
+   layer's factor `--vb-z` at 0.5 (the driver also writes the band-line
+   clips at half scale), and the will-change transform is rastered
+   pre-scale where the engine does that (Chromium, Safari 18). For blurred
+   gradients that is the same picture at a quarter of the raster and
+   filter work, which is what a phone at 3x runs out of. The 1px stroke
+   stays full-res on every screen: at half size it is half a CSS pixel,
+   which a 3x phone rasters into a faint smear instead of the hairline,
+   and the layer is cheap (no blur). The component sets
+   `data-voice-halfres`. */
+[data-voice-beam="-R0-"][data-voice-halfres]::before,
+[data-voice-beam="-R0-"][data-voice-halfres] [data-voice-beam-warp],
+[data-voice-beam="-R0-"][data-voice-halfres] [data-voice-beam-bloom],
+[data-voice-beam="-R0-"][data-voice-halfres] [data-voice-beam-core] {
+  --vb-z--R0-: 0.5;
+  inset: auto;
+  left: 0;
+  top: 0;
+  width: 50%;
+  height: 50%;
+  transform: translateZ(0) scale(2);
+  transform-origin: 0 0;
+}
+[data-voice-beam="-R0-"][data-voice-halfres][data-active]::before,
+[data-voice-beam="-R0-"][data-voice-halfres][data-fading]::before,
+[data-voice-beam="-R0-"][data-voice-halfres][data-active] [data-voice-beam-bloom],
+[data-voice-beam="-R0-"][data-voice-halfres][data-fading] [data-voice-beam-bloom] {
+  clip-path: inset(0 round calc(20px * var(--vb-z--R0-, 1)));
+}
+[data-voice-beam="-R0-"][data-voice-halfres] [data-voice-beam-core] > div {
+  clip-path: var(--vb-clip-below-z--R0-, none);
+}
+@keyframes vb-fade-in--R0- {
+  to { --vb-opacity--R0-: 1; }
+}
+
+@keyframes vb-fade-out--R0- {
+  from { --vb-opacity--R0-: 1; }
+  to { --vb-opacity--R0-: 0; }
+}
+
+[data-voice-beam="-R0-"][data-paused],
+[data-voice-beam="-R0-"][data-paused]::after,
+[data-voice-beam="-R0-"][data-paused]::before,
+[data-voice-beam="-R0-"][data-paused] [data-voice-beam-bloom] {
+  animation-play-state: paused !important;
+}
+
+
+      [data-voice-beam="-R0-"] {
+        width:100%; height:100%; overflow:hidden;
+        --vb-cy--R0-:-2px !important;
+      }
+      /* Keep the moving color lobes on the glass. The host gives them a
+         soft vertical falloff that confines the light to its lower edge. */
+      [data-voice-beam="-R0-"][data-active]::before {
+        -webkit-mask:none; mask:none; box-shadow:none;
+      }
+      /* A tapered bright ridge follows the library's processing position.
+         Its elliptical alpha makes the middle thicker than either end. */
+      [data-voice-beam="-R0-"] .dock-light-thread {
+        position:absolute;
+        left:calc(50% + var(--vb-cx--R0-) * var(--vb-w--R0-) * var(--vb-z--R0-, 1));
+        bottom:1px;
+        width:calc(185px * var(--vb-mw--R0-, 1));
+        height:calc(2.6px * var(--vb-h--R0-, 1));
+        transform:translateX(-50%);
+        border-radius:50%;
+        background:linear-gradient(90deg,transparent 0%,#7489ff 16%,#755fff 31%,#9d5cff 51%,#cf58f3 70%,#ff5fdc 84%,transparent 100%);
+        -webkit-mask-image:radial-gradient(ellipse 50% 100% at 50% 50%,#000 30%,#000e 62%,transparent 100%);
+        mask-image:radial-gradient(ellipse 50% 100% at 50% 50%,#000 30%,#000e 62%,transparent 100%);
+        filter:drop-shadow(0 0 3px #a553ffb3) hue-rotate(var(--vb-hue--R0-));
+        opacity:calc(var(--vb-opacity--R0-, 1) * .92);
+        pointer-events:none;
+        z-index:5;
+      }
+      [data-voice-beam="-R0-"] .dock-light-thread::after {
+        content:'';
+        position:absolute;
+        left:9%; right:9%;
+        top:42%; height:1.2px;
+        border-radius:50%;
+        background:linear-gradient(90deg,transparent,#8391ff 22%,#aa69ff 50%,#e266eb 78%,transparent);
+        opacity:.85;
+      }
+
+    [data-voice-beam="-R0-"][data-active] {
+      --vb-opacity--R0-:1;
+      --vb-glow--R0-:.9;
+      --vb-h--R0-:1.8;
+      --vb-w--R0-:1.22;
+      animation:none !important;
+    }
+    </style><div data-voice-beam="-R0-" data-voice-type="default" data-voice-halfres="" data-active="" data-paused="" class="dock-voice-beam" style="--voice-strength:0.84"><div class="dock-voice-anchor" aria-hidden="true"><span class="dock-light-thread" aria-hidden="true"></span></div><div data-voice-beam-bloom="true"></div><canvas data-voice-beam-band="true" aria-hidden="true"></canvas></div>

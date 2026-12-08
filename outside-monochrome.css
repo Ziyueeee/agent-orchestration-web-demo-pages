@@ -1,0 +1,30 @@
+/* The walkthrough's surrounding page is monochrome; the phone keeps its product colors. */
+body:not(.presentation) {
+  --page-paper:#fff;
+  --page-ink:#111;
+  --page-secondary:#555;
+  --page-muted:#777;
+  --page-hairline:#dedede;
+  --page-accent:#111;
+  background:#fff;
+  color:#111;
+}
+body:not(.presentation) .page-header { border-bottom:1px solid #e8e8e8; }
+body:not(.presentation) .header-label { color:#686868; }
+body:not(.presentation) .story-panel h1 { color:#0e0e0e; }
+body:not(.presentation) .task-account img { filter:grayscale(1); }
+body:not(.presentation) .step:hover { background:#f6f6f6; }
+body:not(.presentation) .step.active { background:#f1f1f1; }
+body:not(.presentation) .step.active .step-number { background:#111; border-color:#111; color:#fff; }
+body:not(.presentation) .step.done .step-number { background:#f5f5f5; border-color:#cfcfcf; color:#222; }
+body:not(.presentation) .step.done .step-name { color:#555; }
+body:not(.presentation) .play-button { background:#111; color:#fff; }
+body:not(.presentation) .play-button:hover { background:#303030; }
+body:not(.presentation) .replay-button:hover { background:#f3f3f3; }
+body:not(.presentation) .story-panel :is(button,a):focus-visible { outline-color:#111; }
+body:not(.presentation) .stage-label { color:#555; }
+body:not(.presentation) .live-dot { background:#111; }
+body:not(.presentation) .stage-tag { background:#f1f1f1; color:#444; border:1px solid #e7e7e7; }
+body:not(.presentation) #caption-title { color:#171717; }
+body:not(.presentation) #caption-subtitle { color:#6b6b6b; }
+body:not(.presentation) .page-footer { color:#777; }

@@ -1,0 +1,25 @@
+/* Selected direction A: the 21px glass pebble from the cursor study. */
+.agent-cursor {
+  position:absolute; z-index:22; left:0; top:0; width:0; height:0;
+  pointer-events:none; opacity:0;
+  transition:transform 650ms cubic-bezier(.22,.8,.2,1),opacity 180ms ease-out;
+}
+.agent-cursor[data-visibility="active"] { opacity:1; }
+.agent-cursor[data-visibility="paused"] { opacity:.45; }
+.agent-cursor.is-positioning { transition:opacity 180ms ease-out; }
+.cursor-pebble {
+  position:absolute; left:-10.5px; top:-10.5px; width:21px; height:21px;
+  border:1px solid #ffffffed; border-radius:50%;
+  background:radial-gradient(circle at 32% 24%,#fffffffa 0%,#ffffffaa 18%,#eff0fb4d 40%,#bfc1f87a 78%,#f4f5ffbf);
+  backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px);
+  box-shadow:0 1px 4px #25224c26,inset 0 0 2px #ffffffcc,0 0 0 .6px #8c8fa47a;
+}
+.cursor-pebble::before {
+  content:''; position:absolute; left:4px; top:3px; width:5px; height:3px;
+  border-radius:50%; background:#fff; transform:rotate(-25deg);
+}
+.cursor-echo {
+  position:absolute; left:-6px; top:-6px; width:12px; height:12px;
+  border:1px solid #9b9ce1; border-radius:50%; opacity:0;
+}
+@media(prefers-reduced-motion:reduce) { .agent-cursor { transition:none; } }

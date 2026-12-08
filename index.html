@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Natural · Instagram Agent Demo</title>
+  <link rel="stylesheet" href="styles.css?v=global-side-dock-1">
+  <link rel="stylesheet" href="border-beam.css?v=waiting-breath-1">
+  <link rel="stylesheet" href="natural-island.css?v=waiting-breath-1">
+  <link rel="stylesheet" href="instagram.css?v=native-island-1">
+  <link rel="stylesheet" href="liquid-glass.css?v=walkthrough-1">
+  <link rel="stylesheet" href="control-dock.css?v=inner-side-grip-1">
+  <link rel="stylesheet" href="text-swap.css?v=text-swap-1">
+  <link rel="stylesheet" href="message.css?v=return-to-agent-1">
+  <link rel="stylesheet" href="agent-cursor.css?v=glass-cursor-1">
+  <link rel="stylesheet" href="showcase-a.css?v=1">
+  <link rel="stylesheet" href="showcase-curtain.css?v=curtain-motion-1">
+  <link rel="stylesheet" href="outside-monochrome.css?v=1">
+</head>
+<body>
+  <script>
+    const showcase = new URLSearchParams(location.search).get('showcase');
+    if (showcase === 'a') {
+      document.body.classList.add('presentation', 'showcase-a');
+    } else if (showcase === 'curtain') {
+      document.body.classList.add('presentation', 'showcase-curtain');
+      document.body.dataset.uiVersion = 'curtain-ui-1';
+      document.body.dataset.buildId = 'curtain-motion-1';
+      const tone = new URLSearchParams(location.search).get('tone');
+      document.body.dataset.curtainTone = ['amber', 'coral', 'garnet'].includes(tone) ? tone : 'amber';
+    }
+  </script>
+  <header class="page-header">
+    <a class="brand" href="./" aria-label="Natural demo home"><span class="brand-symbol" aria-hidden="true">✳</span> natural<span class="brand-divider"></span><span class="header-label">Agent orchestration</span></a>
+    <button class="view-button" id="present-mode" aria-pressed="false" hidden><span data-icon="expand"></span><span>Present</span></button>
+  </header>
+  <main class="layout">
+    <aside class="story-panel">
+      <h1>Follow and message Mina</h1>
+      <p class="intro">Your agent searches Instagram. You choose the account and write the message.</p>
+      <div class="task-account">
+        <img src="assets/profile-mina.jpg" width="32" height="32" alt="">
+        <div><strong>Mina Chen</strong><span>@mina.design</span></div>
+      </div>
+      <nav class="steps" aria-label="Jump to a demo step" id="steps"></nav>
+      <div class="playback">
+        <button class="play-button" id="play"><span data-icon="play"></span><span>Start demo</span></button>
+        <button class="replay-button" id="replay" title="Replay (R)" aria-label="Replay"><span data-icon="replay"></span></button>
+      </div>
+      <p class="keyboard-hint"><kbd>Space</kbd> to play or pause <span>·</span> Select a step to jump</p>
+    </aside>
+
+    <section class="stage" aria-label="Agent execution screen demo">
+      <div class="stage-label"><span class="live-dot"></span><span>Execution screen</span><span class="stage-tag" id="stage-tag">Ready</span></div>
+      <div class="phone-space" id="phone-space">
+        <div class="phone" id="phone">
+          <span class="phone-side-button" aria-hidden="true"></span>
+          <div class="phone-screen" id="phone-screen">
+            <div class="system-bar"><span>9:41</span><div class="camera"></div><div class="system-icons"><span data-icon="signal"></span><span data-icon="wifi"></span><span class="battery"></span></div></div>
+            <div class="natural-island" id="natural-island" aria-label="NaturalOS Dynamic Island"></div>
+            <div id="app-screen" class="app-screen"></div>
+            <div class="agent-cursor" id="agent-cursor" aria-hidden="true"><div class="cursor-pebble"></div><div class="cursor-echo"></div></div>
+            <div class="edge-light" id="edge-light" aria-hidden="true"></div>
+            <div class="phone-toast" id="phone-toast" role="status"></div>
+            <div class="dock-viewport" id="dock-viewport">
+              <div class="dock" id="dock">
+                <div class="dock-status" id="dock-status">
+                  <div class="dock-status-surface" aria-hidden="true"></div>
+                  <img class="dock-shoulder dock-shoulder-left" src="assets/toolbar-shoulder-left.svg" alt="">
+                  <img class="dock-shoulder dock-shoulder-right" src="assets/toolbar-shoulder-right.svg" alt="">
+                  <button type="button" class="drag-handle" id="drag-handle" aria-label="Drag the control bar" title="Drag to either side or the bottom to dock. Tap a side grip or pull inward to open. Arrow keys dock left or right."><span class="drag-grip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="side-prompt" aria-hidden="true">Action Required</span></button>
+                  <button type="button" class="side-return" id="side-return">Return to Agent</button>
+                  <div class="status-content"><span class="status-mark" id="status-mark"></span><span class="status-text t-text-swap" id="status-text"></span><button class="status-toggle" id="status-toggle" aria-label="Pause agent"></button></div>
+                  <div class="account-choice" id="account-choice" role="dialog" aria-modal="false" aria-labelledby="account-question" hidden inert>
+                    <div class="account-question-card">
+                      <p id="account-question">Which account would you like to follow?</p>
+                      <div class="account-options" id="account-options"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="dock-toolbar" id="dock-toolbar">
+                  <button class="dock-back" id="back" aria-label="Back to task"><img src="assets/toolbar-back.svg" alt=""></button><span class="dock-divider"></span>
+                  <button class="dock-action" id="take-control"><img src="assets/toolbar-take-control.svg" alt=""><span>Take Control</span></button>
+                  <button class="dock-action" id="add-info"><img src="assets/toolbar-add-info.svg" alt=""><span>Add Info</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="home-indicator"></div>
+            <section class="message-keyboard" id="message-keyboard" aria-label="On-screen keyboard" data-open="false" hidden inert></section>
+          </div>
+        </div>
+      </div>
+      <div class="stage-caption" aria-live="polite"><span id="caption-title">Your task is ready</span><span id="caption-subtitle">Press Start to watch the agent work</span></div>
+    </section>
+  </main>
+  <footer class="page-footer">Follows and messages are simulated.</footer>
+  <button class="exit-presentation" id="exit-presentation"><span data-icon="minimize"></span>Exit presentation <kbd>Esc</kbd></button>
+  <script type="module" src="showcase-background.js?v=1"></script>
+  <script type="module" src="curtain-background.js?v=curtain-motion-1"></script>
+  <script type="module" src="app.js?v=monochrome-handoff-1"></script>
+</body>
+</html>

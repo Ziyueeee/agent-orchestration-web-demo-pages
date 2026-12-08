@@ -1,0 +1,96 @@
+/* Instagram content stays crisp; only NaturalOS controls float above it. */
+.phone-screen{--camera-y:26px;--camera-size:20px;overflow:clip;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+.phone-screen .system-bar{height:52px;font-size:13px;padding-right:25px;padding-left:27px}
+.phone-screen .camera{top:calc(var(--camera-y) - var(--camera-size)/2);width:var(--camera-size);height:var(--camera-size);background:#050506;box-shadow:inset 0 0 0 3px #101417}
+.phone-screen .camera::after{width:6px;height:6px;margin:7px;background:#18232e;box-shadow:inset 0 0 1px #3f5574}
+.app-screen{top:52px}
+.app-screen>.app-content{height:calc(100% - 76px);overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+.app-screen>.app-content::-webkit-scrollbar{display:none}
+.app-screen>.task-view{height:100%}
+.ig-header{height:52px;gap:18px;padding:8px 16px}
+.ig-header .wordmark{width:112px;height:auto;object-fit:contain;transform:none;margin:0;font-style:normal}
+.feed-chevron{margin-left:-13px;margin-right:auto}
+.feed-chevron svg{width:15px;height:15px}
+.ig-header button{padding:3px;position:relative}
+.ig-header button svg{width:24px;height:24px;stroke-width:1.85}
+.notification-dot{position:absolute;right:1px;top:2px;width:5px;height:5px;border-radius:50%;background:#ff3040;border:1px solid white}
+.stories{gap:15px;padding:10px 13px 12px;border-bottom:.5px solid #e5e5e5}
+.story{width:73px;font-size:11px;letter-spacing:-.1px}
+.story-ring{padding:2.5px;background:linear-gradient(35deg,#ffd776 4%,#ff5943 27%,#dd2a7b 58%,#8134af 87%);margin-bottom:7px;position:relative}
+.story-ring img{width:68px;height:68px;object-fit:cover;border:3px solid white}
+.story-ring.flat{background:transparent}
+.story-add{position:absolute;bottom:2px;right:1px;width:21px;height:21px;line-height:17px;font-size:20px;background:#0095f6;color:white;border:2px solid white;border-radius:50%}
+.post-head{height:57px;padding:10px 14px;gap:9px}
+.post-head img{width:32px;height:32px;object-fit:cover}
+.post-author{display:flex;flex-direction:column;gap:3px}
+.post-author strong{font-size:13px;font-weight:600}
+.post-author>span{font-size:10px;color:#333}
+.post-more{margin-left:auto;padding:4px 0 10px 12px;font-size:22px;line-height:20px}
+.feed-media{position:relative}
+.feed-art{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#e5e0d9}
+.carousel-count{position:absolute;right:13px;top:13px;border-radius:20px;padding:6px 9px;background:#161616b3;color:white;font-size:11px}
+.post-actions{gap:16px;padding:12px 14px 9px}
+.post-actions button{padding:0;display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600}
+.post-actions button:last-child{margin-left:auto}
+.post-actions svg{width:24px;height:24px;stroke-width:1.85}
+.post-copy{padding:0 14px 16px;font-size:12px;line-height:1.65}
+.post-copy small{display:block;color:#888;font-size:10px;margin-top:5px}
+.ig-bottom{height:54px;padding:0 9px;background:#fffffff5;border-top:.5px solid #e5e5e5}
+.ig-bottom button{padding:13px}
+.ig-bottom svg{width:24px;height:24px;stroke-width:1.8}
+.ig-bottom .selected[aria-label="Home"] svg{fill:#111;stroke-width:1.4}
+.ig-bottom .selected[aria-label="Home"] svg path{fill-rule:evenodd}
+.tiny-avatar{width:25px;height:25px;object-fit:cover}
+.search-header{height:60px;padding:10px 15px;gap:13px}
+.search-field{height:39px;background:#efefef;border-radius:11px;padding:0 12px;gap:8px}
+.search-field input{font-family:inherit;font-size:15px;color:#171717}
+.search-clear{font-size:20px;line-height:16px}
+.search-tabs{gap:0;padding:0 16px;justify-content:space-between;height:42px;font-size:14px;color:#737373}
+.search-tabs>span{height:42px;padding:0 1px}
+.search-tabs>span:first-child{border-bottom:0;font-weight:400;color:inherit}
+.search-tabs>span.active{color:#111;border-bottom:2px solid #111;font-weight:600}
+.results-heading{padding:20px 17px 9px;font-size:14px;font-weight:600}
+.results-heading span:last-child{font-size:12px;font-weight:500;color:#0095f6}
+.account-result{min-height:82px;padding:11px 17px;gap:13px;background:white}
+.account-result.primary{background:white}
+.account-result img{width:55px;height:55px;object-fit:cover}
+.account-result .result-copy{gap:3px;font-size:13px;line-height:16px}
+.result-copy strong{font-weight:600}
+.result-name{font-size:12px;color:#777}
+.account-result small{font-size:11px;color:#777}
+.result-close{font-size:18px;font-weight:300;padding-left:10px;color:#949494}
+.search-suggestion{font-size:11px;color:#7c7c7c;background:#fafafa;border-color:#ededed}
+.profile-header{height:52px;gap:21px;padding:0 17px}
+.profile-header>span{font-size:19px;font-weight:650;letter-spacing:-.35px}
+.profile-header .more{font-size:22px;line-height:18px;letter-spacing:1px;padding:4px 0 12px}
+.profile-overview{padding:11px 18px 13px;gap:19px}
+.profile-avatar-ring{flex-shrink:0;width:91px;height:91px;border-radius:50%;padding:2.5px;background:linear-gradient(35deg,#ffd776,#ff5943 35%,#dd2a7b 65%,#8134af)}
+.profile-avatar{width:86px;height:86px;object-fit:cover;padding:3px;background:white;border:0}
+.profile-stat{gap:3px;font-size:12px}
+.profile-stat b{font-size:18px;font-weight:650;letter-spacing:-.3px}
+.profile-bio{padding:0 18px;font-size:12px;line-height:17px}
+.profile-bio>b{font-size:13px;font-weight:600}
+.profile-bio .category{font-size:12px;line-height:18px;color:#737373}
+.bio-link{display:flex;gap:4px;align-items:center;font-weight:600;line-height:21px;color:#1f3c58}
+.bio-link svg{width:11px;height:11px}
+.followed-by{display:flex;align-items:center;gap:7px;margin-top:10px;line-height:13px;font-size:10px;color:#737373}
+.followed-by b{font-size:10px;color:#111;font-weight:600}
+.mutual-avatars{display:flex;flex-shrink:0;padding-right:5px}
+.mutual-avatars img{width:21px;height:21px;border:1.5px solid white;border-radius:50%;object-fit:cover}
+.mutual-avatars img+img{margin-left:-7px}
+.profile-buttons{gap:6px;margin:14px 17px 18px}
+.profile-buttons button{height:33px;font-size:12px;font-weight:600;border-radius:7px;background:#efefef}
+.profile-buttons .follow{background:#0095f6;flex:1.2}
+.profile-buttons .follow.is-following{background:#efefef}
+.profile-buttons .add-person{width:33px}
+.highlights{gap:22px;padding:0 20px 15px}
+.highlight{font-size:10px;gap:6px}
+.highlight img{height:61px;width:61px;padding:3px;object-fit:cover;border-color:#ddd}
+.profile-tabs{height:44px;border-bottom:.5px solid #ddd}
+.profile-tabs>span:first-child{border-bottom:1.5px solid #111}
+.profile-tabs svg{width:23px;height:23px;stroke-width:1.5}
+.photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.photo-cell{position:relative;min-width:0;overflow:hidden;aspect-ratio:3/4}
+.photo-cell img{height:100%;width:100%;object-fit:cover}
+.post-stack{position:absolute;right:7px;top:5px;color:white;text-shadow:0 1px 3px #0005;font-size:17px}
+.account-tag img{object-fit:cover}

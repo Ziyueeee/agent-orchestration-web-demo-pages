@@ -1,0 +1,42 @@
+/* Native orchestration: three 30px bubbles; top inset = 6px + 5px. */
+.natural-island{--island-edge:#4c1247;--island-glow:#d050d8;position:absolute;left:calc(50% - 45px);top:calc(var(--camera-y) - 15px);width:90px;height:30px;border-radius:15px;z-index:34;color:white;font-family:Aktiv,-apple-system,BlinkMacSystemFont,sans-serif;isolation:isolate}
+.natural-island[data-tone="orange"]{--island-edge:#542410;--island-glow:#e65107}
+.natural-island[data-shape="closed"]{left:calc(50% - 10px);top:calc(var(--camera-y) - 10px);width:20px;height:20px;border-radius:10px;pointer-events:none}
+.natural-island[data-shape="expanded"]{left:4px;width:calc(100% - 8px);height:104px;border-radius:36px}
+.island-surface{position:absolute;inset:0;border-radius:inherit;pointer-events:none;transform-origin:50% 0}
+.island-geometry{width:100%;height:100%;overflow:visible}
+.island-geometry path{stroke:none}
+.island-native-glow{fill:var(--island-glow);filter:blur(8px);opacity:.55;transition:fill 320ms ease-in-out}
+.island-geometry stop{transition:stop-color 320ms ease-in-out}
+[data-shape="closed"] .island-native-glow{opacity:0;visibility:hidden}
+.island-content{position:absolute;inset:0}
+[data-shape="closed"] .island-content{opacity:0;visibility:hidden}
+.island-expand{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;touch-action:manipulation;user-select:none}
+.island-expand:focus-visible{outline:2px solid white;outline-offset:2px}
+.island-compact{position:absolute;left:0;top:0;width:30px;height:30px;display:grid;place-items:center;pointer-events:none}
+.island-app-icon{width:20px;height:20px;display:grid;place-items:center;border-radius:8px;background:radial-gradient(circle at 27% 104%,#ffd776 0,#fd9336 22%,#ee3268 45%,#a831b9 68%,#594ace 100%);color:white;flex-shrink:0}
+.island-app-icon svg{width:16px;height:16px;stroke-width:1.8}
+.island-control{position:absolute;right:0;top:0;width:30px;height:30px;display:grid;place-items:center;padding:3px;border-radius:50%;color:white}
+.island-control img{width:24px;height:24px}
+.island-control:not(:disabled):hover{background:#ffffff18}
+.island-control:not(:disabled):active{background:#ffffff28}
+.island-control:focus-visible{outline:2px solid white;outline-offset:1px}
+.island-detail{position:absolute;inset:16px;visibility:hidden;pointer-events:none}
+.island-heading{display:block;margin:0 8px 16px;font-size:12px;line-height:16px;color:#ffffffb3}
+.island-task-row{display:flex;align-items:center;gap:8px;height:40px;padding:0 52px 0 12px;border-radius:20px;background:#ffffff1a}
+.island-task-row .island-app-icon{width:24px;height:24px}
+.island-task-row .island-app-icon svg{width:19px;height:19px}
+.island-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px;font-weight:500}
+.island-badge{display:none}
+[data-shape="expanded"] .island-compact{display:none}
+[data-shape="expanded"] .island-detail{visibility:visible}
+[data-shape="expanded"] .island-control{right:24px;top:52px;width:32px;height:32px;padding:4px}
+[data-shape="expanded"]:is([data-mode="complete"],[data-mode="manual"]) .island-control{right:28px;top:56px;width:auto;height:24px;padding:0;border-radius:37px}
+[data-shape="expanded"]:is([data-mode="complete"],[data-mode="manual"]) .island-control img{display:none}
+[data-shape="expanded"]:is([data-mode="complete"],[data-mode="manual"]) .island-badge{display:block;padding:0 8px;border-radius:37px;line-height:24px;font-size:12px;font-weight:500;color:#12192b;background:#05be75}
+[data-shape="expanded"][data-mode="manual"] .island-badge{background:#f27b2c}
+[data-shape="expanded"]:is([data-mode="complete"],[data-mode="manual"]) .island-task-row{padding-right:98px}
+.phone-screen .system-bar{background:transparent;z-index:35;pointer-events:none}
+.system-bar>span,.system-icons{transition:opacity 180ms ease}
+.phone-screen[data-island-expanded="true"] .system-bar>span,.phone-screen[data-island-expanded="true"] .system-icons{opacity:0}
+@media(prefers-reduced-motion:reduce){.system-bar>span,.system-icons,.island-native-glow,.island-geometry stop{transition:none}}

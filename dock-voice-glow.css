@@ -1,0 +1,26 @@
+/* Colored light flows within the original glass, below every control. */
+.dock-toolbar { position:relative; isolation:isolate; z-index:2; }
+.dock-toolbar>.dock-voice-glow {
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  overflow:hidden;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,transparent 52%,#0002 68%,#000a 87%,#000 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,transparent 52%,#0002 68%,#000a 87%,#000 100%);
+  z-index:0;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity 400ms cubic-bezier(.25,1,.5,1);
+}
+.dock-toolbar>.dock-voice-glow[data-glow-state="live"],
+.dock-toolbar>.dock-voice-glow[data-glow-state="still"] { opacity:1; }
+.dock-toolbar>:not(.dock-voice-glow) { position:relative; z-index:1; }
+.dock-voice-anchor { width:100%; height:100%; border-radius:20px; }
+.dock-voice-beam { pointer-events:none; }
+.dock.is-dragging .dock-toolbar>.dock-voice-glow { opacity:.5; }
+@media(prefers-reduced-motion:reduce) {
+  .dock-toolbar>.dock-voice-glow { transition:none; }
+}
+@media (prefers-contrast:more),(prefers-reduced-transparency:reduce) {
+  .dock-toolbar>.dock-voice-glow { display:none; }
+}

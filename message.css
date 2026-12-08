@@ -1,0 +1,102 @@
+/* Drafts-zoey 1481:68782: 72px frosted input + 288px Gboard. */
+.phone-screen {
+  --message-keyboard-height:360px;
+  --message-keyboard-motion:340ms cubic-bezier(.22,.8,.22,1);
+}
+.message-keyboard{position:absolute;z-index:50;inset:auto 0 0;height:var(--message-keyboard-height);transform:translateY(100%);transition:transform var(--message-keyboard-motion);color:#111}
+.message-keyboard[data-open="true"]{transform:translateY(0)}
+/* Add Info keeps the live task strip attached to the composer (Figma 489:50645). */
+.message-keyboard[data-editor="info"] { height:auto; }
+.message-keyboard > .dock-viewport {
+  position:relative; inset:auto; height:38px; overflow:visible;
+}
+.message-keyboard .dock {
+  position:static; width:min(300px, calc(100% - 48px)); margin-inline:auto;
+  translate:none !important; scale:1; transition:none;
+}
+.message-keyboard .dock-status {
+  height:38px; margin:0; padding:14px 12px 8px; cursor:default;
+}
+.phone-screen[data-mode="manual"] .message-keyboard .dock-status {
+  height:38px; padding:6px 9px 4px;
+}
+.phone-screen[data-mode="manual"] .message-keyboard .status-content { height:28px; }
+.message-keyboard .drag-handle {
+  pointer-events:none; top:8px; width:20px; height:2px; padding:0;
+  background:#ffffff80;
+}
+.message-keyboard .drag-grip { display:none; }
+.message-keyboard[data-editor="info"] .message-send {
+  background:#12192b; border:0;
+}
+.phone-screen:has(.message-keyboard[data-editor="info"][data-open="true"]) .edge-light {
+  z-index:52;
+}
+.natural-message-input{height:72px;display:flex;align-items:center;gap:16px;padding:16px;border-radius:30px 30px 0 0;background:#ffffffa6;backdrop-filter:blur(17px);-webkit-backdrop-filter:blur(17px);border-top:.5px solid #ffffffa6}
+.message-round{width:40px;height:40px;flex-shrink:0;border-radius:30px;display:grid;place-items:center;background:#ffffffa6;border:.5px solid #ffffffa6;color:#12192b}
+.message-round img{width:16px;height:16px}
+.message-send{font-size:12px;font-weight:600;color:#0095f6}
+.phone-screen .message-send:disabled{opacity:.38}
+#message-input{min-width:0;flex:1;height:40px;resize:none;border:0;outline:0;background:none;padding:10px 0;font:14px/20px Aktiv,-apple-system,sans-serif;color:#12192b;caret-color:#12192b}
+#message-input::placeholder{color:#a0a3aa}
+.gboard{font-family:Roboto,Arial,sans-serif;background:#e8eaed}
+.keyboard-suggestions{height:44px;display:flex;align-items:center;gap:4px;padding:7px 7px 7px 12px}
+.keyboard-suggestions>button{width:30px;height:30px;padding:3px;flex-shrink:0}
+.keyboard-suggestions img{height:24px;width:24px}
+.keyboard-hide{background:#fff;border-radius:30px;box-shadow:0 1px 2px #00000045}
+.suggestion-words{display:flex;min-width:0;flex:1}
+.suggestion-words button{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#454647;font-size:16px;line-height:22px;padding:0 4px}
+.suggestion-words button+button{border-left:1px solid #d3d5db}
+.keyboard-keys{display:flex;flex-direction:column;gap:10px;padding:4px}
+.key-row{display:flex;align-items:center;justify-content:center;gap:4px;height:40px}
+.key-row-middle{padding:0 18px}
+.keyboard-key{flex:1;position:relative;min-width:0;height:40px;padding:0 2px;display:flex;align-items:center;justify-content:center;background:#fff;box-shadow:0 1px 0 #00000045;border-radius:6px;font-family:inherit;font-size:23px;color:#000;touch-action:manipulation}
+.keyboard-key small{position:absolute;top:2px;right:2px;font-size:10px;line-height:12px;color:#666;font-weight:700}
+.keyboard-key img{width:24px;height:24px}
+.keyboard-key.key-modifier{background:#ccced5}
+.keyboard-key.key-wide{flex:0 0 48px}
+.keyboard-key.key-symbols{flex:0 0 53px;font-size:15px;font-weight:500;color:#3d3d3f}
+.keyboard-key.key-punctuation,.keyboard-key.key-language{flex:0 0 30px}
+.keyboard-key.key-punctuation .key-small-icon{width:13px;height:13px;position:absolute;top:5px;left:8px}
+.key-punctuation span{align-self:flex-end;padding-bottom:4px;font-size:15px}
+.keyboard-key.key-space{font-size:13px}
+.keyboard-key.key-enter{background:#1a73e8}
+.phone-screen .keyboard-key.key-enter:disabled{opacity:.4}
+.keyboard-key.is-shifted{background:#aeb4c4}
+.keyboard-key:active:not(:disabled){background:#bec9df;transform:translateY(1px)}
+.keyboard-key:focus-visible{outline:2px solid #1a73e8;outline-offset:1px}
+.keyboard-system-nav{height:46px;background:white;display:flex;align-items:center;justify-content:center;gap:58px}
+.keyboard-system-nav>span,.keyboard-system-nav>button{width:24px;height:24px;display:grid;place-items:center;padding:0}
+.keyboard-system-nav img{width:24px;height:24px}
+.keyboard-system-nav .nav-task-square::after{content:'';width:12px;height:12px;background:#666;border-radius:1px}
+.dm-screen{height:100%;position:relative;background:#fff}
+.dm-header{height:62px;display:flex;align-items:center;gap:12px;padding:0 17px;border-bottom:.5px solid #eeeeef}
+.dm-header>button{padding:5px 0;flex-shrink:0}
+.dm-header svg{width:24px;height:24px}
+.dm-header img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.dm-header-name{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.dm-header-name strong{font-size:14px;font-weight:600}
+.dm-header-name small{font-size:11px;color:#737373}
+.dm-header .dm-more{font-size:23px;letter-spacing:1px}
+.dm-thread{position:absolute;top:62px;bottom:128px;left:0;right:0;overflow:auto;padding:36px 18px 24px;scrollbar-width:none}
+.dm-recipient{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.dm-recipient>img{width:88px;height:88px;border-radius:50%;object-fit:cover;margin-bottom:6px}
+.dm-recipient h2{font-size:21px;line-height:27px;margin:0;font-weight:600}
+.dm-recipient p{font-size:13px;line-height:18px;color:#737373;margin:0}
+.dm-recipient .dm-following{font-size:12px}
+.dm-recipient button{font-size:12px;font-weight:600;border-radius:8px;padding:9px 17px;background:#efefef;margin-top:7px}
+.dm-composer{position:absolute;left:14px;right:14px;bottom:70px;height:49px;border:1px solid #e5e5e5;border-radius:28px;display:flex;align-items:center;gap:10px;padding:5px 11px 5px 5px;transition:opacity 180ms ease}
+.dm-camera{width:35px;height:35px;border-radius:50%;background:#0095f6;color:white;display:grid;place-items:center;flex-shrink:0}
+.dm-camera svg{width:21px;height:21px}
+.dm-write{flex:1;min-width:0;text-align:left;font-size:14px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:7px 0}
+.dm-composer>svg{height:23px;width:23px}
+.phone-screen[data-keyboard="true"] .dm-composer{opacity:0;pointer-events:none}
+.phone-screen[data-mode="paused"][data-step="5"] .dm-composer{opacity:0}
+.dm-message{display:flex;align-items:flex-end;flex-direction:column;margin-top:30px;gap:7px;animation:message-arrive 280ms cubic-bezier(.22,.8,.22,1)}
+.dm-message time{align-self:center;margin-bottom:13px;font-size:10px;color:#8e8e8e}
+.dm-bubble{max-width:88%;background:linear-gradient(125deg,#7363f6,#4b58df);color:#fff;border-radius:20px 20px 5px 20px;padding:12px 15px;font-size:14px;line-height:20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.dm-message small{font-size:10px;color:#8e8e8e;margin-right:3px}
+.dm-complete{position:absolute;bottom:65px;left:0;right:0;text-align:center;font-size:12px;color:#737373}
+@keyframes message-arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.message-keyboard,.dm-composer{transition:none}.dm-message{animation:none}.keyboard-key:active:not(:disabled){transform:none}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.natural-message-input{background:#f8f8f8;backdrop-filter:none}}

@@ -1,0 +1,217 @@
+/* Drafts-zoey / 980:19311 (default), 990:61070 (dragging).
+   Dimensions are logical phone pixels, matching the 364 × 106 Figma component. */
+.dock-viewport {
+  position:absolute; inset:0; z-index:30; overflow:clip; pointer-events:none;
+}
+.dock-viewport:has(~ .message-keyboard:not([hidden])) { z-index:51; }
+.dock-viewport:has(.dock[data-placement="bottom"]) ~ .message-keyboard .keyboard-system-nav > * {
+  visibility:hidden;
+}
+.dock {
+  pointer-events:auto;
+  font-family:Aktiv,-apple-system,BlinkMacSystemFont,sans-serif;
+  bottom:37px; left:13px; width:364px; padding:0; border:0;
+  border-radius:0; background:none; box-shadow:none;
+  backdrop-filter:none; -webkit-backdrop-filter:none;
+  transform:none; translate:0px 0px;
+  scale:1; transform-origin:center; touch-action:none;
+  filter:none;
+  transition:translate 480ms cubic-bezier(.22,1.12,.36,1),scale 160ms ease-out;
+}
+.dock[data-release="snap"] { transition:translate 340ms cubic-bezier(.2,.8,.2,1),scale 160ms ease-out; }
+.home-indicator { transition:opacity 160ms ease-out; }
+.dock-viewport:has(.dock[data-placement="bottom"]) ~ .home-indicator { opacity:0; }
+.dock::before { content:none; }
+.dock-status {
+  height:42px; margin:0 32px; padding:18px 12px 8px;
+  background:none; color:#e7e8ea; border-radius:20px 20px 0 0;
+  box-shadow:none; isolation:isolate; cursor:grab;
+}
+.dock-status-surface {
+  position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:#12192b; border-radius:20px 20px 0 0;
+  box-shadow:inset 0 0 8px #ffffff40;
+  transform-origin:center bottom;
+}
+.dock-shoulder { position:absolute; bottom:0; width:8px; height:13.333px; max-width:none; pointer-events:none; }
+.dock-shoulder-left { left:-8px; transform:scaleX(-1); }
+.dock-shoulder-right { right:-8px; }
+.drag-handle {
+  top:-5px; left:50%; right:auto; transform:translateX(-50%);
+  width:64px; height:32px; padding:13px 0 0; border-radius:12px;
+  display:flex; align-items:flex-start; justify-content:center;
+  touch-action:none; user-select:none; z-index:2;
+  cursor:grab;
+  transition:left 340ms cubic-bezier(.22,.85,.24,1),width 340ms cubic-bezier(.22,.85,.24,1);
+}
+.drag-handle .drag-grip { display:grid; grid-template-columns:repeat(3,2.5px); gap:1px; width:9.5px; height:6px; background:none; border-radius:0; }
+.drag-grip i { width:2.5px; height:2.5px; border-radius:50%; background:#ffffff80; }
+.drag-handle:hover .drag-grip i,.drag-handle:focus-visible .drag-grip i { background:#fff; }
+.drag-handle:focus-visible { outline:1px solid #ffffffb3; outline-offset:-7px; }
+.status-content { height:16px; gap:8px; }
+.dock-status.is-choosing { height:194px; padding-top:18px; }
+.dock-status.is-choosing .status-content { height:24px; }
+.dock-status.is-message-prompt { height:102px; }
+.dock-status.is-message-prompt .account-choice { bottom:8px; }
+.account-choice[data-kind="message"] .account-question-card p { margin:0; white-space:normal; max-width:220px; }
+.dock-action:disabled { opacity:.38!important; }
+.account-choice { position:absolute; left:12px; right:12px; bottom:12px; padding-top:8px; opacity:0; }
+.account-choice::before { content:''; position:absolute; top:0; left:0; right:0; height:.5px; background:#ffffff1a; }
+.dock-status.is-choosing .account-choice { opacity:1; }
+.account-question-card { padding:12px; border-radius:16px; background:#ffffff1a; }
+.account-question-card p { margin:0 0 8px; font-size:14px; line-height:20px; font-weight:400; color:#e7e8ea; white-space:nowrap; letter-spacing:-.15px; }
+.account-options { display:flex; flex-direction:column; gap:8px; }
+.account-option {
+  width:100%; height:32px; border:0; border-radius:27px; padding:0 12px;
+  color:#12192b; background:#fff; font-family:inherit; font-size:12px; line-height:16px;
+  transition:background 140ms ease,transform 140ms ease;
+}
+.account-option:hover { background:#eef0f6; }
+.account-option:active { transform:scale(.98); background:#e3e7ef; }
+.account-option:focus-visible { outline:2px solid #f6aa75; outline-offset:2px; }
+.status-mark { display:none; }
+.status-text { font-size:12px; line-height:16px; font-weight:400; color:#e7e8ea; }
+.dock[data-attention] .status-text { color:#f27b2c; }
+.status-toggle {
+  position:relative; width:16px; height:16px; border:.5px solid #717580;
+  border-radius:12px; color:white; background:none; box-shadow:none;
+}
+.status-toggle::before { content:''; position:absolute; inset:-6px; }
+.status-toggle svg { width:13px; height:13px; }
+.status-toggle:disabled { color:#aeb3bf; background:none; }
+.phone-screen[data-mode="complete"] .status-toggle { color:#69d5ad; }
+.phone-screen[data-mode="manual"] .status-toggle {
+  width:auto; min-width:111px; height:28px; padding:0 12px;
+  border:0; border-radius:16px; background:#006fd6; color:#fff;
+  font-size:12px; line-height:16px; font-weight:500; white-space:nowrap;
+  transition:background 160ms ease,transform 160ms ease;
+}
+.phone-screen[data-mode="manual"] .status-toggle:hover { background:#005bb5; }
+.phone-screen[data-mode="manual"] .status-toggle:active { transform:scale(.96); }
+.phone-screen[data-mode="manual"] .status-toggle:disabled { background:#4e6280; color:#d8e1ed; }
+.phone-screen[data-mode="manual"] .status-toggle::before { content:none; }
+.phone-screen[data-mode="manual"] .dock-status { height:46px; padding-top:13px; }
+.phone-screen[data-mode="manual"] .status-content { height:28px; }
+.phone-screen[data-mode="manual"] .status-text { white-space:nowrap; }
+.dock-toolbar {
+  height:64px; padding:11.5px; gap:8px; border:.5px solid #f3f3f4;
+  border-radius:20px; background:#ffffffa6;
+  box-shadow:0 10px 22px #00000005,0 40px 40px #00000005,0 91px 54px #00000003;
+  backdrop-filter:blur(17px); -webkit-backdrop-filter:blur(17px);
+}
+.dock-back { position:relative; width:16px; height:40px; }
+.dock-back::before { content:''; position:absolute; inset:0 -8px; }
+.dock-back img { width:16px; height:16px; }
+.dock-divider { width:.5px; height:20.525px; margin:0; background:#b8babf80; mix-blend-mode:multiply; }
+.dock-action {
+  height:40px; min-width:0; padding:0 12px; gap:8px;
+  border:.5px solid #b8babf; border-radius:12px;
+  font-size:14px; line-height:20px; font-weight:400; color:#12192b;
+  background:#ffffffa6; box-shadow:none;
+  transition:transform 160ms ease,background 160ms ease;
+}
+.dock-action img { width:16px; height:16px; flex-shrink:0; }
+.dock-action:hover:not(:disabled) { background:#ffffffd6; }
+.dock-action:active:not(:disabled) { background:#ffffffe0; transform:scale(.98); }
+.phone-screen[data-mode="manual"] .dock-action:first-of-type { background:#ffffffa6; }
+.info-form {
+  border:.5px solid #f3f3f4; border-radius:20px; padding:15px;
+  background:#ffffffd9; box-shadow:none;
+  backdrop-filter:blur(17px); -webkit-backdrop-filter:blur(17px);
+}
+.dock.is-dragging {
+  scale:1.03;
+  transition:scale 140ms ease-out; user-select:none;
+}
+.status-content,.dock-toolbar>*,.info-form>* { transition:opacity 140ms ease-out; }
+.dock.is-dragging .dock-toolbar,.dock.is-dragging .info-form { box-shadow:0 7px 16px #0000000d,0 29px 29px #0000000a,0 65px 39px #00000005; }
+.dock.is-dragging,.dock.is-dragging .dock-status,.dock.is-dragging .drag-handle { cursor:grabbing; }
+.dock.is-dragging .status-content,.dock.is-dragging .dock-toolbar>*,.dock.is-dragging .info-form>* { opacity:.38; pointer-events:none; }
+.dock.is-dragging .account-choice { pointer-events:none; }
+.dock.is-dragging .dock-action:disabled { opacity:.38!important; }
+/* The dark surface and its six dots persist from the floating bar to the edge. */
+@property --side-fold {
+  syntax:'<number>';
+  inherits:true;
+  initial-value:0;
+}
+.dock[data-placement] {
+  --settle:360ms cubic-bezier(.22,.85,.24,1);
+  transition:translate var(--settle), --side-fold var(--settle), scale 150ms ease-out;
+}
+.dock.is-dragging[data-placement] { transition:scale 140ms ease-out; }
+.dock-status-surface {
+  --crop:calc((50% - 17px) * var(--side-fold));
+  clip-path:inset(0 calc(var(--crop) - var(--peek-right,0px)) calc((100% - 42px) * var(--side-fold)) calc(var(--crop) - var(--peek-left,0px)) round 15px);
+}
+.dock:not([data-side]) .dock-status-surface {
+  /* Match the original square lower corners while fully expanded. */
+  clip-path:inset(0 calc((50% - 17px) * var(--side-fold)) calc((100% - 42px) * var(--side-fold)) round calc(15px * var(--side-fold)));
+}
+.dock-toolbar {
+  opacity:clamp(0, calc(1 - 1.45 * var(--side-fold)), 1);
+  transform:translateY(calc(11px * var(--side-fold)));
+}
+.dock .status-content,.dock .dock-shoulder { opacity:clamp(0,calc(1 - 1.8 * var(--side-fold)),1); }
+.dock .account-choice { filter:opacity(clamp(0,calc(1 - 2 * var(--side-fold)),1)); }
+.drag-handle .drag-grip {
+  translate:0 calc(10px * var(--side-fold));
+  rotate:calc(90deg * var(--side-fold));
+}
+.dock[data-side] {pointer-events:none;}
+.dock[data-side] .drag-handle {pointer-events:auto; height:48px;}
+.dock[data-side="right"][data-attention] .drag-handle,
+.phone-screen[data-mode="manual"] .dock[data-side="right"] .drag-handle {
+  left:calc(50% - 146px); width:40px;
+}
+.dock[data-side="left"][data-attention] .drag-handle,
+.phone-screen[data-mode="manual"] .dock[data-side="left"] .drag-handle {
+  left:calc(50% + 146px); width:40px;
+}
+.dock[data-side] .drag-grip i {background:#ffffffb8;}
+.drag-handle .side-prompt {width:auto; height:auto; background:none; position:absolute; top:18px; opacity:0; color:#fff; font:500 12px/16px Aktiv,sans-serif; white-space:nowrap; pointer-events:none;}
+.dock[data-side="right"] .side-prompt {left:calc(50% + 28px); right:auto;}
+.dock[data-side="left"] .side-prompt {right:calc(50% + 28px); left:auto;}
+@property --peek-left {syntax:'<length>'; inherits:true; initial-value:0px;}
+@property --peek-right {syntax:'<length>'; inherits:true; initial-value:0px;}
+.dock-status-surface {transition:--peek-left 240ms ease-out,--peek-right 240ms ease-out;}
+.dock[data-side="right"][data-attention] .dock-status-surface {--peek-left:158px;}
+.dock[data-side="left"][data-attention] .dock-status-surface {--peek-right:158px;}
+.dock[data-side][data-attention] .side-prompt {opacity:var(--side-fold); color:#f27b2c; transition:opacity 180ms ease-out;}
+.dock[data-side][data-attention] .drag-handle::after {content:''; position:absolute; inset:0 -118px;}
+.side-return {
+  position:absolute; top:7px; z-index:3; height:28px; padding:0 12px;
+  border-radius:16px; background:#006fd6; color:#fff;
+  font-size:12px; line-height:16px; font-weight:500; white-space:nowrap;
+  opacity:0; pointer-events:none;
+  transition:opacity 180ms ease-out,background 160ms ease,transform 160ms ease;
+}
+.dock[data-peek-side="right"] .side-return { right:calc(50% + 6px); }
+.dock[data-peek-side="left"] .side-return { left:calc(50% + 6px); }
+.phone-screen[data-mode="manual"] .dock[data-side] .side-return {
+  opacity:var(--side-fold); pointer-events:auto;
+}
+.dock[data-attention] .dock-status-surface,
+.phone-screen[data-mode="manual"] .dock-status-surface {
+  left:calc(-24px * var(--side-fold));
+  right:calc(-24px * var(--side-fold));
+  border-radius:20px 20px calc(20px * var(--side-fold)) calc(20px * var(--side-fold));
+}
+.phone-screen[data-mode="manual"] .dock[data-side="right"] .dock-status-surface { --peek-left:158px; }
+.phone-screen[data-mode="manual"] .dock[data-side="left"] .dock-status-surface { --peek-right:158px; }
+.phone-screen[data-mode="manual"] .side-return:hover { background:#005bb5; }
+.phone-screen[data-mode="manual"] .side-return:active { transform:scale(.96); }
+@media(prefers-reduced-motion:reduce) {
+  .dock[data-placement],.dock-status-surface,.dock[data-side][data-attention] .side-prompt,.side-return,.drag-handle {transition:none;}
+}
+@supports not (backdrop-filter:blur(1px)) { .dock-toolbar,.info-form { background:#ededee; } }
+@media(prefers-contrast:more),(prefers-reduced-transparency:reduce) {
+  .dock-toolbar,.info-form { background:#ededee; border-color:#91949c; backdrop-filter:none; -webkit-backdrop-filter:none; }
+  .dock-action { background:white; border-color:#717580; }
+  .status-text { color:#fff; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .dock-viewport,.dock,.dock[data-release],.dock.is-dragging,.dock-action,.account-option,.status-content,.dock-toolbar>*,.info-form>*,.home-indicator { transition:none; }
+  .dock.is-dragging { scale:1; }
+  .dock-action:active:not(:disabled),.account-option:active { transform:none; }
+}
