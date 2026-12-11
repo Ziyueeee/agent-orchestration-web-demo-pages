@@ -76,6 +76,9 @@
 .dm-write{flex:1;min-width:0;text-align:left;font-size:14px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:7px 0}
 .dm-composer>svg{height:23px;width:23px}
 .phone-screen[data-keyboard="true"] .dm-composer{opacity:0;pointer-events:none}
+.phone-screen[data-island-handoff][data-mode="manual"] .app-screen>.dm-screen{height:100%}
+.phone-screen[data-island-handoff][data-mode="manual"] .dm-composer{bottom:24px}
+.phone-screen[data-island-handoff][data-mode="manual"] .dm-thread{bottom:84px}
 .phone-screen[data-mode="paused"][data-step="5"] .dm-composer{opacity:0}
 .dm-message{display:flex;align-items:flex-end;flex-direction:column;margin-top:30px;gap:7px;animation:message-arrive 280ms cubic-bezier(.22,.8,.22,1)}
 .dm-message time{align-self:center;margin-bottom:13px;font-size:10px;color:#8e8e8e}

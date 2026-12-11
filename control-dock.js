@@ -12,9 +12,12 @@ export function dockDropPosition(position, origin, {bottom, snapAt, top}, cancel
 
 // Horizontal motion stays 1:1 with the pointer, including beyond the screen.
 // Keep vertical resistance at the top and the existing bottom docking limit.
-export function dockDragPosition(position, {top, bottom}) {
+export function dockDragPosition(position, {top, bottom, resistBottom = false}) {
   const rubber = (distance, room) => room * (1 - Math.exp(-distance / room));
-  const y = position.y < top ? top - rubber(top-position.y,8) : Math.min(bottom,position.y);
+  let y = position.y < top ? top - rubber(top-position.y,8) : Math.min(bottom,position.y);
+  // Keep the last 14px for release, even if the pointer moves past the screen.
+  const catchFrom = bottom - 32;
+  if (resistBottom && position.y > catchFrom) y = catchFrom + rubber(position.y - catchFrom, 18);
   return {x:position.x,y};
 }
 
@@ -64,15 +67,18 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
   function paint(fold = folded() ? 1 : 0) {
     dock.style.translate = `${position.x}px ${position.y}px`;
     dock.style.setProperty('--side-fold', String(fold));
+    const travelling = dock.hasAttribute('data-keyboard-trip');
+    if (travelling) dock.style.setProperty('--keyboard-dock-y', position.y + 'px');
     toolbar.inert = !!drag || placement !== 'floating';
-    regions[0].inert = !!drag || folded();
+    regions[0].inert = !!drag || (folded() && !travelling);
   }
 
-  function settle(next, target, anchored = false) {
+  function settle(next, target, anchored = false, keyboardTrip = false) {
     const wasSide = folded();
     const beforeHeight = dock.offsetHeight;
     const changed = next !== placement;
     const displayed = getComputedStyle(dock).translate.split(/\s+/).map(parseFloat);
+    if (!keyboardTrip) delete dock.dataset.keyboardTrip;
     placement = next;
     dock.dataset.placement = next;
     if (folded()) {
@@ -98,6 +104,10 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
     }
     handle.setAttribute('aria-label', keyboard ? 'Hide keyboard' : folded() ? 'Open control bar' : defaultLabel);
     handle.setAttribute('aria-expanded', String(next === 'floating'));
+    if (next === 'bottom' && dock.hasAttribute('data-bottom-snap')) {
+      const distance = Math.hypot(position.x - (displayed[0] || 0), position.y - (displayed[1] || 0));
+      dock.style.setProperty('--bottom-arrival', Math.min(270, Math.round(140 + distance * .65)) + 'ms');
+    }
     dock.dataset.release = next === 'floating' ? 'return' : 'snap';
     paint();
   }
@@ -158,6 +168,8 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
     lock(false);
     if (cancelled || (!fromSide && destination.y < bounds.top)) {
       settle(placement, origin);
+    } else if (placement === 'bottom' && tapped && dock.hasAttribute('data-bottom-snap')) {
+      reveal();
     } else if (fromSide && (tapped || (placement === 'left' ? dx : -dx) >= 28)) {
       if (keyboard) onDismissKeyboard();
       else settle('floating', {x:0, y:position.y});
@@ -184,7 +196,10 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
     const visibleFold = parseFloat(style.getPropertyValue('--side-fold')) || 0;
     const logicalScale = getScale();
     const bounds = geometry();
+    bounds.resistBottom = dock.hasAttribute('data-bottom-snap') && placement === 'floating' &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches;
     const visible = {x:translation[0] || 0,y:translation[1] || 0};
+    delete dock.dataset.keyboardTrip;
     drag = {direction:null,sampleX:event.clientX,sampleY:event.clientY,maxDistance:0,pointerId:event.pointerId, x:event.clientX, y:event.clientY,
       latestX:event.clientX, latestY:event.clientY, origin:{...position},
       visible, visibleFold, destination:visible, bounds, scale:logicalScale};
@@ -251,12 +266,29 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
     setKeyboard(panel, tuckOnClose) {
       if (panel === keyboard) return;
       finish(true);
+      const useTrip = dock.hasAttribute('data-bottom-snap') && tuckOnClose &&
+        (panel || keyboard)?.dataset.editor === 'message' &&
+        (panel ? !folded() : placement === 'right');
+      if (useTrip) {
+        if (!dock.hasAttribute('data-keyboard-trip')) {
+          const [, y = 0] = getComputedStyle(dock).translate.split(/\s+/).map(parseFloat);
+          dock.style.setProperty('--keyboard-dock-y', (y || 0) + 'px');
+          dock.style.setProperty('--keyboard-edge-x', edgeX('right') + 'px');
+        }
+        dock.dataset.keyboardTrip = panel ? 'opening' : 'closing';
+        // Commit the current position before the keyboard and fold start their own tracks.
+        void dock.offsetWidth;
+      }
       keyboard = panel;
-      if (panel) settle('right', {x:edgeX('right'), y:bottom()}, true);
-      else if (tuckOnClose) settle('bottom', {x:0, y:bottom()}, true);
+      if (panel) settle('right', {x:edgeX('right'), y:bottom()}, true, useTrip);
+      else if (tuckOnClose) settle('bottom', {x:0, y:bottom()}, true, useTrip);
       else settle('floating', {x:0, y:0}, true);
     },
     cancelDrag() { finish(true); },
+    returnHome() {
+      finish(true);
+      settle('floating', {x:0,y:0}, true);
+    },
     tuck() {
       finish(true);
       if (toolbar.contains(document.activeElement)) {

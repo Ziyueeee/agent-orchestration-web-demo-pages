@@ -1,0 +1,205 @@
+/* The specimen and the real side dock use the same surface, spacing and state. */
+.edge-form {
+  --h:40px; --quiet:32px; --wide:148px; --inner:10px; --outer:9px;
+  --ink:#f8f9fb; --warning:#ff9750; --dots:#aab2c4; --r:14px;
+  --plate:#151c2e; --size:var(--quiet);
+}
+.edge-form:not([data-tone="running"]){--size:var(--wide)}
+.edge-form,.phone-screen[data-side-handoff] #dock .edge-form{
+  box-sizing:border-box;isolation:isolate;display:flex;align-items:center;
+  width:var(--size);min-width:0;height:var(--h);gap:8px;
+  padding:0 var(--outer) 0 var(--inner);
+  color:var(--ink);font:500 12px/16px Aktiv,Arial,sans-serif;
+  white-space:nowrap;transition:width 250ms cubic-bezier(.2,.78,.22,1);
+}
+.edge-form[data-edge="left"],.phone-screen[data-side-handoff] #dock .edge-form[data-edge="left"]{
+  flex-direction:row-reverse;padding:0 var(--inner) 0 var(--outer)
+}
+.edge-face,.edge-mount{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.edge-face{border-radius:var(--r) 0 0 var(--r);background:var(--plate)}
+.edge-form[data-edge="left"] .edge-face,.edge-form[data-edge="left"] .edge-mount{transform:scaleX(-1)}
+.edge-dots{
+  flex:0 0 8px;height:12px;pointer-events:none;
+  background:radial-gradient(circle,var(--dots) 1.3px,transparent 1.55px) 0 0/4px 4px;
+}
+.edge-form .side-prompt,.edge-form .side-return,.phone-screen[data-side-handoff] #dock .edge-form :is(.side-prompt,.side-return){
+  display:none;min-width:0;overflow:hidden;white-space:nowrap;letter-spacing:-.15px;
+  font:inherit;line-height:16px;color:var(--ink)
+}
+.edge-form[data-tone="required"] .side-prompt,.edge-form[data-tone="note"] .side-prompt,
+.phone-screen[data-side-handoff] #dock .edge-form:is([data-tone="required"],[data-tone="note"]) .side-prompt{display:block}
+.edge-form[data-tone="required"] .side-prompt,.phone-screen[data-side-handoff] #dock .edge-form[data-tone="required"] .side-prompt{color:var(--warning)}
+.edge-form[data-tone="manual"] .side-return,.phone-screen[data-side-handoff] #dock .edge-form[data-tone="manual"] .side-return{
+  display:flex;align-items:center;justify-content:center;flex:1;align-self:stretch;
+  padding:0;border:0;box-shadow:none;background:none;color:var(--action,var(--ink));border-radius:6px;
+  appearance:none;cursor:pointer;font-weight:500
+}
+.phone-screen[data-side-handoff] #dock .edge-form .side-return:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+
+/* Rotate the concave shoulders that join the original status cap to the glass. */
+.edge-form[data-form="shoulder"]{--plate:#12192b;--h:42px;--r:19px;--wide:143px;--inner:10px}
+.edge-form[data-form="shoulder"] .edge-face:before,.edge-form[data-form="shoulder"] .edge-face:after{
+  content:"";position:absolute;right:0;width:10px;height:10px;
+  background:radial-gradient(circle at 0 0,transparent 9.55px,var(--plate) 10px)
+}
+.edge-form[data-form="shoulder"] .edge-face:before{top:-10px}
+.edge-form[data-form="shoulder"] .edge-face:after{bottom:-10px;transform:scaleY(-1)}
+.edge-form[data-form="shoulder"] .edge-face{box-shadow:inset 0 2px 5px #ffffff15}
+.edge-form[data-form="shoulder"][data-tone="manual"] .side-return,
+.phone-screen[data-side-handoff] #dock .edge-form[data-form="shoulder"][data-tone="manual"] .side-return{margin-block:7px;border-radius:18px;background:#006fd6;color:white}
+
+/* In the shoulder study each pair has identical spacing, even when its grip turns. */
+.edge-form[data-grip="plain"]{--wide:127px;--quiet:24px}
+.edge-form[data-grip="plain"] .edge-dots{display:none}
+.edge-form[data-grip="plain"] .side-prompt{margin-inline:auto}
+/* Finish the native handle's hit area at the inner edge of the blue action. */
+.phone-screen[data-side-handoff] #dock[data-side="right"]:has(.edge-form[data-grip="plain"][data-tone="manual"]) .drag-handle{transform:translateX(calc(-100% - 5px))}
+.phone-screen[data-side-handoff] #dock[data-side="left"]:has(.edge-form[data-grip="plain"][data-tone="manual"]) .drag-handle{transform:translateX(5px)}
+.edge-form[data-grip="horizontal"] .edge-dots{transform:rotate(-90deg)}
+.phone-screen[data-side-handoff] #dock:has(.edge-form[data-grip="horizontal"]) .drag-handle .drag-grip{rotate:0deg}
+.edge-form[data-shape="edge"]{
+  --h:64px;--wide:80px;--quiet:24px;--inner:8px;--outer:4px;--r:24px;
+}
+.edge-form[data-shape="edge"],.phone-screen[data-side-handoff] #dock .edge-form[data-shape="edge"]{gap:4px}
+.edge-form[data-shape="edge"] .edge-face{inset-block:5px}
+.edge-form[data-shape="edge"] .edge-face::before,.edge-form[data-shape="edge"] .edge-face::after{
+  width:15px;height:15px;background:radial-gradient(circle at 0 0,transparent 14.55px,var(--plate) 15px)
+}
+.edge-form[data-shape="edge"] .edge-face::before{top:-15px}
+.edge-form[data-shape="edge"] .edge-face::after{bottom:-15px}
+.edge-form[data-shape="edge"] :is(.side-prompt,.side-return),
+.phone-screen[data-side-handoff] #dock .edge-form[data-shape="edge"] :is(.side-prompt,.side-return){
+  white-space:normal;text-wrap:balance;text-align:center;line-height:15px;
+}
+.edge-form[data-shape="edge"][data-tone="manual"] .side-return,
+.phone-screen[data-side-handoff] #dock .edge-form[data-shape="edge"][data-tone="manual"] .side-return{margin-block:11px}
+
+/* A drawer made from the translucent lower tray of the floating toolbar. */
+.edge-form[data-form="glass"]{--plate:#f4f6f7d9;--ink:#1c2639;--warning:#99430a;--action:#17243a;--dots:#647080;--r:13px;--h:44px;--wide:148px}
+.edge-form[data-form="glass"] .edge-face{
+  box-shadow:inset 1px 1px 0 #ffffffdc,inset 0 -1px 0 #66738345,0 2px 8px #1c23331c;
+  border:1px solid #adb6bd96;border-right:0;
+  backdrop-filter:blur(16px) saturate(.88);-webkit-backdrop-filter:blur(16px) saturate(.88)
+}
+.edge-form[data-form="glass"][data-tone="manual"] .side-return,
+.phone-screen[data-side-handoff] #dock .edge-form[data-form="glass"][data-tone="manual"] .side-return{
+  margin-block:6px;background:#ffffffc4;border:1px solid #b4bcc4;border-radius:9px;
+}
+
+/* The vertical spine stays visible. Only the short caption opens to one side. */
+.edge-form[data-form="rail"]{--quiet:21px;--wide:135px;--h:52px;--inner:6.5px;--outer:7px;--r:5px;--ink:#1c2535;--action:#034e9f;--warning:#984007;--dots:#d2d8e2}
+.edge-form[data-form="rail"] .edge-face{inset:10px 0 10px 10px;background:#f2f4f8f2;border:1px solid #b9c2cd;border-right:0;border-radius:0;box-shadow:0 2px 4px #15213916}
+.edge-form[data-form="rail"][data-tone="running"] .edge-face{opacity:0}
+.edge-form[data-form="rail"] .edge-mount{z-index:0}
+.edge-form[data-form="rail"] .edge-mount::before{content:"";position:absolute;inset:0 auto 0 0;width:21px;background:linear-gradient(90deg,#263145,#131b2b);border-radius:6px 3px 3px 6px;box-shadow:inset 1px 0 #657084}
+.edge-form[data-form="rail"][data-edge="left"] .edge-face{inset-inline:0 10px}
+.edge-form[data-form="rail"] .edge-dots,.edge-form[data-form="rail"] :is(.side-return,.side-prompt){position:relative;z-index:1}
+
+/* One action surface on a short mount, with no button nested in the key. */
+.edge-form[data-form="key"]{--quiet:43px;--wide:148px;--h:39px;--inner:11px;--outer:17px;--r:12px;--plate:#263044;--dots:#bac4d2}
+.edge-form[data-form="key"] .edge-mount{inset:8px 0 8px auto;width:18px;background:linear-gradient(#c8cbd2,#a5adb9);border-block:1px solid #858e9b}
+.edge-form[data-form="key"] .edge-face{inset:0 7px 0 0;border-radius:12px;box-shadow:inset 0 1px #ffffff55,inset 0 -2px #0002,0 2px 3px #0a152428}
+.edge-form[data-form="key"][data-edge="left"] .edge-face{inset-inline:7px 0}
+.edge-form[data-form="key"][data-edge="left"] .edge-mount{inset-inline:0 auto}
+.edge-form[data-form="key"][data-tone="manual"]{--plate:#006bcd;--dots:#cbe1f7}
+.edge-form[data-form="key"]:not([data-tone="running"]) .edge-dots{position:relative}
+.edge-form[data-form="key"]:not([data-tone="running"]) .edge-dots::after{content:"";position:absolute;top:-2px;bottom:-2px;right:-5px;width:1px;background:#ffffff3d}
+.edge-form[data-form="key"][data-edge="left"] .edge-dots::after{left:-5px;right:auto}
+
+/* Placement and all actions still belong to the v1.4 dock. */
+.phone-screen[data-side-handoff] #dock .edge-form{top:calc(40px - var(--h))}
+.phone-screen[data-side-handoff] #dock[data-side] .edge-form{pointer-events:auto;cursor:grab}
+.phone-screen[data-side-handoff] #dock[data-side] .side-return{pointer-events:auto}
+.phone-screen[data-side-handoff] #dock .dock-status-surface,.phone-screen[data-side-handoff] #dock .drag-handle .drag-grip{opacity:clamp(0,calc((1 - var(--side-fold)) * 2),1)}
+.phone-screen[data-side-handoff] #dock[data-side] .drag-handle{top:calc(40px - var(--edge-height,40px));height:var(--edge-height,40px);width:24px}
+.phone-screen[data-side-handoff] #dock[data-side]:has(.edge-form[data-tone="running"]) .drag-handle{width:78px;min-height:44px}
+.phone-screen[data-side-handoff] #dock[data-side] .edge-form[data-tone="manual"] .side-return{position:relative;overflow:visible}
+.phone-screen[data-side-handoff] #dock[data-side] .side-return::after{content:"";position:absolute;inset-inline:0;inset-block:calc((100% - 44px)/2)}
+.phone-screen[data-side-handoff] #dock[data-side] .drag-handle:focus-visible{outline:2px solid #7798c3;outline-offset:-2px}
+.phone-screen[data-side-handoff] #dock[data-side] .side-return:hover{filter:brightness(.94)}
+.phone-screen[data-side-handoff] #dock[data-side] .side-return:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){.edge-form,.phone-screen[data-side-handoff] #dock .edge-form{transition:none}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.edge-form[data-form="glass"]{--plate:#f1f3f6}}
+
+.phone-screen[data-side-handoff] #dock[data-bottom-snap][data-placement="bottom"]:not(.is-dragging):has(.edge-form[data-grip="plain"]) .drag-grip {
+  opacity:0;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .phone-screen[data-side-handoff] #dock[data-bottom-snap][data-placement="bottom"] {
+    --settle:var(--bottom-arrival,210ms) cubic-bezier(.42,.04,.22,1);
+  }
+  .phone-screen[data-side-handoff] #dock[data-bottom-snap] .dock-toolbar {
+    transform-origin:center top;
+    transition:opacity 120ms ease-out, transform 180ms ease-out;
+  }
+  .phone-screen[data-side-handoff] #dock[data-bottom-snap][data-placement="bottom"]:not(.is-dragging) .dock-toolbar {
+    opacity:0;
+    transform:scale(.97,.72);
+  }
+  .phone-screen[data-side-handoff] #dock[data-bottom-snap][data-placement="bottom"]:not(.is-dragging) .dock-status-surface {
+    animation:bottom-contact 145ms ease-out calc(var(--bottom-arrival,210ms) * .72) backwards;
+  }
+  @keyframes bottom-contact {
+    0%,100% { scale:1; }
+    26% { scale:1.012 .87; }
+    67% { scale:.998 1.017; }
+  }
+}
+
+/* The keyboard carries the bottom strip first. Its right shoulder docks second.
+   Both endpoints share the original, full-size Return to Agent button. */
+@property --keyboard-dock-y {
+  syntax:"<length>"; inherits:false; initial-value:0px;
+}
+.phone-screen[data-mode="manual"] .dock-viewport:has([data-keyboard-trip]) { z-index:51 }
+.phone-screen[data-mode="manual"] #dock[data-keyboard-trip] {
+  --fold:var(--side-fold);
+  --cut-start:calc((50% + 8px - var(--side-width)) * var(--fold));
+  --cut-end:calc((50% - 8px) * var(--fold));
+  --cap-top:calc((46px - var(--edge-height)) * var(--fold));
+  translate:calc(var(--keyboard-edge-x) * var(--fold)) var(--keyboard-dock-y) !important;
+  pointer-events:none;
+  transition:--keyboard-dock-y var(--message-keyboard-motion),
+    --side-fold 240ms cubic-bezier(.36,0,.18,1) 170ms;
+}
+.phone-screen[data-mode="manual"] #dock[data-keyboard-trip="closing"] {
+  transition:--keyboard-dock-y 280ms cubic-bezier(.22,.8,.22,1),
+    --side-fold 235ms cubic-bezier(.24,.72,.28,1);
+}
+.phone-screen[data-mode="manual"] #dock[data-keyboard-trip] .dock-status {
+  height:46px;
+}
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip][data-placement="bottom"] .dock-status { pointer-events:auto }
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .dock-status-surface {
+  inset:var(--cap-top) var(--cut-end) 0 var(--cut-start);
+  clip-path:none; opacity:1; animation:none;
+  border-radius:calc(20px - 1px * var(--fold)) calc(20px * (1 - var(--fold)))
+    0 calc(19px * var(--fold));
+}
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .status-content {
+  position:absolute; z-index:3; top:calc(13px - 2px * var(--fold));
+  left:calc(var(--cut-start) + 12px - 2px * var(--fold));
+  right:calc(var(--cut-end) + 12px - 3px * var(--fold));
+  height:28px; gap:0; opacity:1; transition:none; pointer-events:none;
+}
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .status-toggle {
+  min-width:calc(111px - 3px * var(--fold));
+  padding-inline:calc(12px - 3px * var(--fold)); pointer-events:auto;
+}
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .status-text {
+  opacity:clamp(0,calc(1 - 2.8 * var(--fold)),1);
+}
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .edge-face,
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .side-return,
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .dock-toolbar { visibility:hidden }
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .edge-form { top:4px }
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .edge-face::before,
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .edge-face::after { visibility:visible }
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .drag-handle { pointer-events:auto }
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .drag-grip {
+  opacity:clamp(0,calc(1 - 2 * var(--side-fold)),1);
+}
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip]:has(.edge-form[data-grip="plain"]) .drag-grip {visibility:hidden}
+@media(prefers-reduced-motion:reduce) {
+  .phone-screen[data-mode="manual"] #dock[data-keyboard-trip] { transition:none }
+}

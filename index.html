@@ -7,16 +7,17 @@
   <title>Natural · Instagram Agent Demo</title>
   <link rel="stylesheet" href="styles.css?v=global-side-dock-1">
   <link rel="stylesheet" href="border-beam.css?v=waiting-breath-1">
-  <link rel="stylesheet" href="natural-island.css?v=waiting-breath-1">
+  <link rel="stylesheet" href="natural-island.css?v=handoff-soft-3">
   <link rel="stylesheet" href="instagram.css?v=native-island-1">
   <link rel="stylesheet" href="liquid-glass.css?v=walkthrough-1">
   <link rel="stylesheet" href="control-dock.css?v=disabled-play-1">
+  <link rel="stylesheet" href="side-dock.css?v=handoff-options-1">
   <link rel="stylesheet" href="text-swap.css?v=text-swap-1">
-  <link rel="stylesheet" href="message.css?v=keyboard-edge-1">
+  <link rel="stylesheet" href="message.css?v=handoff-trip-2">
   <link rel="stylesheet" href="agent-cursor.css?v=glass-cursor-1">
   <link rel="stylesheet" href="showcase-a.css?v=1">
   <link rel="stylesheet" href="showcase-curtain.css?v=curtain-motion-1">
-  <link rel="stylesheet" href="outside-monochrome.css?v=1">
+  <link rel="stylesheet" href="outside-monochrome.css?v=handoff-options-1">
 </head>
 <body>
   <script>
@@ -33,6 +34,10 @@
   </script>
   <header class="page-header">
     <a class="brand" href="./" aria-label="Natural demo home"><span class="brand-symbol" aria-hidden="true">✳</span> natural<span class="brand-divider"></span><span class="header-label">Agent orchestration</span></a>
+    <nav class="handoff-options" id="handoff-options" aria-label="Control bar behavior">
+      <a href="?handoff=side&amp;at=message" data-handoff-option="side">Side dock</a>
+      <a href="?handoff=island&amp;at=message" data-handoff-option="island">Dynamic Island</a>
+    </nav>
     <button class="view-button" id="present-mode" aria-pressed="false" hidden><span data-icon="expand"></span><span>Present</span></button>
   </header>
   <main class="layout">
@@ -97,10 +102,10 @@
       <div class="stage-caption" aria-live="polite"><span id="caption-title">Your task is ready</span><span id="caption-subtitle">Press Start to watch the agent work</span></div>
     </section>
   </main>
-  <footer class="page-footer">Follows and messages are simulated.</footer>
+  <footer class="page-footer">Follows and messages are simulated. · <a class="demo-version" href="release.json" aria-label="View release version">v1.5.0</a></footer>
   <button class="exit-presentation" id="exit-presentation"><span data-icon="minimize"></span>Exit presentation <kbd>Esc</kbd></button>
   <script type="module" src="showcase-background.js?v=1"></script>
   <script type="module" src="curtain-background.js?v=curtain-motion-1"></script>
-  <script type="module" src="app.js?v=disabled-play-1"></script>
+  <script type="module" src="app.js?v=handoff-options-1"></script>
 </body>
 </html>

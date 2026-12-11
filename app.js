@@ -1,9 +1,11 @@
 import {initialState, transition, isAccountChoice, isMessagePrompt} from './model.js?v=message-handoff-1';
 import {accounts, accountFor} from './accounts.js';
 import {mountBorderBeam} from './border-beam.js?v=waiting-pulse-2';
-import {mountNaturalIsland} from './natural-island.js?v=waiting-breath-1';
+import {mountNaturalIsland} from './natural-island.js?v=handoff-soft-3';
+import {mountIslandHandoff} from './island-handoff.js?v=handoff-soft-3';
+import {mountHandoffOptions} from './handoff-options.js?v=1';
 import {executionStatus} from './execution-status.js?v=message-handoff-1';
-import {mountControlDock} from './control-dock.js?v=side-dock-2';
+import {mountControlDock} from './control-dock.js?v=handoff-trip-2';
 import {mountTextSwap} from './text-swap.js?v=text-swap-1';
 import {mountAccountChoice} from './account-choice.js?v=disabled-play-1';
 import {mountMessageKeyboard} from './message-compose.js?v=info-keyboard-1';
@@ -41,9 +43,14 @@ const paths = {
 };
 const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths[name] || paths.spark}</svg>`;
 const $ = id => document.getElementById(id);
+const demoParams = new URLSearchParams(location.search);
+let islandHandoff = demoParams.get('handoff') === 'island';
+$('phone-screen').toggleAttribute('data-island-handoff', islandHandoff);
+mountHandoffOptions($('handoff-options'), $('phone-screen'), $('dock'), islandHandoff ? 'island' : 'side', selectHandoff);
 const esc = text => String(text).replace(/[&<>"']/g, char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon));
 const naturalIsland = mountNaturalIsland($('natural-island'), icon);
+const islandDock = mountIslandHandoff($('dock-viewport'), $('dock'));
 const borderBeam = mountBorderBeam($('edge-light'), $('natural-island').querySelector('.island-native-glow'));
 const statusTextSwap = mountTextSwap($('status-text'));
 const agentCursor = mountAgentCursor($('agent-cursor'));
@@ -67,6 +74,7 @@ $('steps').innerHTML = steps.map((step, index) => `
 const stepButtons = $('steps').querySelectorAll('.step');
 
 let state = initialState();
+if (demoParams.get('at') === 'message') state = transition(state,{type:'JUMP', step:5});
 // Direct static review states; no new autoplay or glow transitions are started.
 const dockGlowReview=new URLSearchParams(location.search).get('glowReview');
 if(['running','paused','manual','tucked'].includes(dockGlowReview)) {
@@ -107,6 +115,7 @@ const messageKeyboard = mountMessageKeyboard($('message-keyboard'), {
   onDismiss:dismissKeyboard,
   onVisibility(visible) {
     $('phone-screen').dataset.keyboard = String(visible);
+    if (islandHandoff && state.mode === 'manual' && !infoOpen) return;
     controlDock.setKeyboard(visible ? $('message-keyboard') : null, state.mode === 'manual');
   },
   onNotice:toast,
@@ -117,6 +126,9 @@ function dispatch(event) {
   const previous = state;
   const next = transition(state,event);
   if (next === state) return;
+  const takingOver = next.mode === 'manual' && previous.mode !== 'manual';
+  const leavingManual = previous.mode === 'manual' && next.mode !== 'manual';
+  const handoff = islandHandoff && (takingOver || leavingManual) ? islandDock.begin(takingOver) : null;
   if (state.mode === 'auto' && timer) remaining = Math.max(0,timerEnd - performance.now());
   clearTimeout(timer); timer = null;
   clearInterval(typing); typing = null;
@@ -135,7 +147,12 @@ function dispatch(event) {
   render();
   if (!infoOpen && (state.mode !== 'manual' || state.step !== 5 || screen !== 'mirror')) messageKeyboard.close({immediate:['JUMP','REPLAY'].includes(event.type)});
   // Tuck once on handover; manual interactions can keep a pulled-up bar open.
-  if (state.mode === 'manual' && previous.mode !== 'manual') controlDock.tuck();
+  if (takingOver && !islandHandoff) controlDock.tuck();
+  if (handoff) {
+    if (leavingManual) controlDock.returnHome();
+    islandDock.animate(handoff, screen !== 'mirror' || (leavingManual && event.type !== 'RELEASE'));
+    if (takingOver || event.type === 'RELEASE') $('island-control').focus({preventScroll:true});
+  }
   if (innerWidth <= 760 && ['START','REPLAY','JUMP'].includes(event.type)) {
     document.querySelector('.stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
   }
@@ -257,6 +274,7 @@ function taskView() {
 }
 
 function syncDockPrompt() {
+  if (islandHandoff && state.mode === 'manual') return;
   const prompt = isAccountChoice(state) ? 'account' : isMessagePrompt(state) ? 'message' : false;
   const dock = $('dock');
   dock.toggleAttribute('data-attention', Boolean(prompt) && !infoOpen);
@@ -266,7 +284,7 @@ function syncDockPrompt() {
   sideReturn.inert = infoOpen || state.mode !== 'manual' || !controlDock.isSideDocked();
   sideReturn.setAttribute('aria-hidden', String(sideReturn.inert));
   accountChoice.update(!infoOpen && dock.dataset.placement === 'floating' && prompt,
-    {immediate:infoOpen || controlDock.isSideDocked() || screen !== 'mirror'});
+    {immediate:infoOpen || controlDock.isSideDocked() || screen !== 'mirror' || $('dock-viewport').dataset.handoff === 'back'});
 }
 
 function render() {
@@ -294,31 +312,41 @@ function render() {
   });
   const playLabel = messagePrompt ? 'Take control to write' : choosing ? 'Choose an account' : {idle:'Start demo',auto:'Pause demo',paused:'Resume demo',manual:'Return to agent',complete:'Play again'}[state.mode];
   $('play').innerHTML = `${icon(state.mode==='auto'?'pause':isComplete?'replay':'play')}<span>${playLabel}</span>`;
+  $('play').hidden = islandHandoff && isManual;
   $('caption-title').textContent = messagePrompt?'What content do you want to send?':choosing?'Which account did you have in mind?':state.mode==='idle'?'Your task is ready':isManual?'You are in control':state.mode==='paused'?'Paused. Your progress is saved.':state.step===6&&state.mode==='auto'?'Finishing the task':state.step===2?`Meet ${account.name}`:state.step===3?'A closer look at the profile':state.step===4?`Now following ${account.name}`:current.caption;
   $('caption-subtitle').textContent = messagePrompt?current.sub:choosing?'Choose in the dialog to continue':isManual&&state.sentMessage?'Message sent. Return to Agent to finish':isManual&&state.step===5?'Write your message, then tap Send':isManual?'Use Instagram, then return control to the agent':state.mode==='paused'?'Resume the demo or select Take control':state.mode==='idle'?(document.body.matches('.showcase-a,.showcase-curtain')?'Tap play in the phone to begin':'Press Start to watch the agent work'):state.step===6&&state.mode==='auto'?'The agent is closing out the task':state.step===3?'Checking the username and bio before following':current.sub;
+  const returnInIsland = islandHandoff && isManual;
   $('dock').hidden = screen !== 'mirror';
   $('agent-cursor').style.display = screen === 'mirror' ? '' : 'none';
   $('edge-light').style.display = screen === 'mirror' ? '' : 'none';
   $('edge-light').dataset.running = String(state.mode === 'auto' && screen === 'mirror');
-  statusTextSwap.update(infoOpen ? 'You are in control' : status.label, {immediate:screen !== 'mirror'});
-  $('status-mark').innerHTML = infoOpen ? icon('hand') : status.animated ? '<span class="spinner"></span>' : icon(status.mark);
-  naturalIsland.update(state, status);
+  const islandStatus = returnInIsland
+    ? {...status, action:'release', actionLabel:'Return to Agent', badge:'Return to Agent', tone:'control'}
+    : status;
+  naturalIsland.update(state, islandStatus);
   borderBeam.update(state, screen === 'mirror');
-  $('island-control').disabled = !status.action || infoOpen;
-  $('island-control').setAttribute('aria-label',status.actionLabel);
-  $('status-toggle').innerHTML = isManual ? '<span>Return to Agent</span>' : icon(state.mode==='auto'?'pause':isComplete?'check':'play');
-  $('status-toggle').disabled = isComplete || infoOpen || actionRequired;
-  $('status-toggle').setAttribute('aria-label',state.mode==='auto'?'Pause agent':isManual?'Return to agent':actionRequired?'Waiting for your input':'Resume agent');
-  $('take-control').innerHTML = `<img src="assets/${isManual?'agent-control':'toolbar-take-control'}.svg" alt=""><span>${isManual?'Agent Control':'Take Control'}</span>`;
-  $('take-control').disabled = isComplete;
-  $('add-info').disabled = isComplete;
+  $('island-control').disabled = !islandStatus.action || infoOpen;
+  $('island-control').setAttribute('aria-label',islandStatus.actionLabel);
+  if (!returnInIsland) {
+    statusTextSwap.update(infoOpen ? 'You are in control' : status.label,
+      {immediate:screen !== 'mirror' || $('dock-viewport').dataset.handoff === 'back'});
+    $('status-mark').innerHTML = infoOpen ? icon('hand') : status.animated ? '<span class="spinner"></span>' : icon(status.mark);
+    $('status-toggle').innerHTML = isManual ? '<span>Return to Agent</span>' : icon(state.mode==='auto'?'pause':isComplete?'check':'play');
+    $('status-toggle').disabled = isComplete || infoOpen || actionRequired;
+    $('status-toggle').setAttribute('aria-label',state.mode==='auto'?'Pause agent':isManual?'Return to agent':actionRequired?'Waiting for your input':'Resume agent');
+    $('take-control').innerHTML = `<img src="assets/${isManual?'agent-control':'toolbar-take-control'}.svg" alt=""><span>${isManual?'Agent Control':'Take Control'}</span>`;
+    $('take-control').disabled = isComplete;
+    $('add-info').disabled = isComplete;
+  }
   $('app-screen').inert = infoOpen;
-  const dockPrompt = choosing ? 'account' : messagePrompt ? 'message' : false;
-  const newPrompt = dockPrompt && dockPrompt !== previousDockPrompt;
-  if (newPrompt) controlDock.cancelDrag();
-  syncDockPrompt();
-  if (newPrompt && !controlDock.isSideDocked()) controlDock.reveal();
-  previousDockPrompt = dockPrompt;
+  if (!returnInIsland) {
+    const dockPrompt = choosing ? 'account' : messagePrompt ? 'message' : false;
+    const newPrompt = dockPrompt && dockPrompt !== previousDockPrompt;
+    if (newPrompt) controlDock.cancelDrag();
+    syncDockPrompt();
+    if (newPrompt && !controlDock.isSideDocked()) controlDock.reveal();
+    previousDockPrompt = dockPrompt;
+  }
   const key = `${screen}|${state.step}|${state.following}|${state.query}|${state.account}|${state.sentMessage}|${screen==='task'?state.mode+state.info:state.mode==='manual'?'manual':'agent'}`;
   if (key !== renderKey) {
     renderKey = key;
@@ -373,13 +401,29 @@ function bindApp() {
   }));
 }
 
-function togglePlayback() {
+function togglePlayback(event) {
+  if (islandHandoff && state.mode === 'manual' && event?.currentTarget !== $('island-control')) return;
   if(infoOpen) closeInfo();
   if(isMessagePrompt(state)) {screen='mirror';dispatch({type:'TAKEOVER'});return;}
   if(isAccountChoice(state)) {
     screen = 'mirror'; render(); controlDock.reveal(); naturalIsland.collapseExpanded(); accountChoice.focus(); return;
   }
   dispatch({type:state.mode==='auto'?'PAUSE':state.mode==='manual'?'RELEASE':state.mode==='complete'?'REPLAY':'START'});
+}
+function selectHandoff(mode) {
+  islandHandoff = mode === 'island';
+  controlDock.cancelDrag();
+  controlDock.setKeyboard(null,false);
+  islandDock.settle(islandHandoff && state.mode === 'manual');
+  controlDock.returnHome();
+  render();
+  if (!islandHandoff && state.mode === 'manual') {
+    statusTextSwap.update(executionStatus(state).label,{immediate:true});
+    controlDock.tuck();
+  }
+  if (messageKeyboard.isOpen && (!islandHandoff || state.mode !== 'manual' || infoOpen)) {
+    controlDock.setKeyboard($('message-keyboard'),state.mode === 'manual');
+  }
 }
 function openInfo() {
   if(state.mode==='complete') return;
@@ -416,7 +460,7 @@ $('account-options').addEventListener('click',event=>{
 $('steps').addEventListener('click',event=>{const button=event.target.closest('[data-step]');if(button)dispatch({type:'JUMP',step:Number(button.dataset.step)});});
 $('take-control').addEventListener('click',()=>{
   if(state.mode==='manual'){dispatch({type:'RELEASE'});toast(isMessagePrompt(state)?'Write your message to continue':isAccountChoice(state)?'Choose an account to continue':'The agent has resumed');}
-  else{dispatch({type:'TAKEOVER'});toast('You are now in control');}
+  else{dispatch({type:'TAKEOVER'});if (!islandHandoff) toast('You are now in control');}
 });
 $('add-info').addEventListener('click',openInfo);
 $('back').addEventListener('click',()=>{messageKeyboard.close();screen='task';renderKey='';render();});
@@ -452,5 +496,6 @@ document.addEventListener('keydown',event=>{
   if (event.key.toLowerCase()==='f') setPresentation(!document.body.classList.contains('presentation'));
 });
 
+islandDock.settle(islandHandoff && state.mode === 'manual');
 render();resizePhone();
 if(dockGlowReview==='tucked')controlDock.tuck();

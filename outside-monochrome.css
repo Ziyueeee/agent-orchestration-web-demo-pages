@@ -28,3 +28,22 @@ body:not(.presentation) .stage-tag { background:#f1f1f1; color:#444; border:1px 
 body:not(.presentation) #caption-title { color:#171717; }
 body:not(.presentation) #caption-subtitle { color:#6b6b6b; }
 body:not(.presentation) .page-footer { color:#777; }
+.handoff-options {
+  display:flex;align-items:center;gap:3px;padding:3px;border:1px solid #dedede;
+  border-radius:12px;background:#f5f5f5;
+}
+.handoff-options a {
+  display:flex;align-items:center;justify-content:center;min-height:34px;
+  padding:0 16px;border-radius:8px;color:#666;text-decoration:none;
+  font-size:13px;line-height:18px;white-space:nowrap;
+}
+.handoff-options a:hover {background:#eaeaea;color:#111}
+.handoff-options a[aria-current] {background:#111;color:#fff}
+.handoff-options a:focus-visible {outline:2px solid #111;outline-offset:3px}
+@media(max-width:620px) {
+  .page-header {height:auto;min-height:60px;flex-wrap:wrap;gap:12px;padding-block:14px}
+  .handoff-options {width:100%}
+  .handoff-options a {flex:1}
+}
+
+.demo-version {color:inherit;text-underline-offset:3px}

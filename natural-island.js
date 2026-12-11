@@ -9,7 +9,7 @@ export function mountNaturalIsland(element, icon) {
       <button class="island-expand" id="island-expand" type="button" aria-expanded="false" aria-controls="island-detail"></button>
       <div class="island-compact" aria-hidden="true"><span class="island-app-icon">${icon('instagram')}</span></div>
       <div class="island-detail" id="island-detail"><span class="island-heading">Agent working</span><div class="island-task-row"><span class="island-app-icon" aria-hidden="true">${icon('instagram')}</span><span class="island-title" id="island-title" role="status" aria-live="polite" aria-atomic="true"></span></div></div>
-      <button class="island-control" id="island-control" type="button"></button>
+      <button class="island-control" id="island-control" type="button"><img alt=""><span class="island-badge"></span></button>
     </div>`;
 
   const surface = element.querySelector('.island-surface');
@@ -17,6 +17,8 @@ export function mountNaturalIsland(element, icon) {
   const content = element.querySelector('.island-content');
   const expand = element.querySelector('.island-expand');
   const phone = element.parentElement;
+  const controlIcon = element.querySelector('.island-control img');
+  const controlBadge = element.querySelector('.island-badge');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let shape = 'closed';
   let mode = null;
@@ -111,12 +113,18 @@ export function mountNaturalIsland(element, icon) {
     update(state, status) {
       const changed = mode !== state.mode;
       mode = state.mode;
+      const returning = status.action === 'release';
+      expand.hidden = returning;
+      if (changed) clearTimeout(holdTimer);
       element.dataset.mode = mode;
       element.dataset.tone = status.tone;
       element.dataset.animated = String(status.animated);
       background.setAnimated(status.animated);
       const nativeIcon = status.nativeIcon || {idle:'resume',auto:'pause',paused:'resume',manual:'action-required',complete:'complete'}[mode];
-      element.querySelector('#island-control').innerHTML = `<img src="assets/island-${nativeIcon}.svg" alt=""><span class="island-badge">${status.badge || (mode==='complete'?'Completed':'Your turn')}</span>`;
+      const iconPath = `assets/island-${nativeIcon}.svg`;
+      if (controlIcon.getAttribute('src') !== iconPath) controlIcon.setAttribute('src', iconPath);
+      const badge = phone.hasAttribute('data-island-handoff') ? 'Return to Agent' : status.badge || (mode==='complete'?'Completed':'Your turn');
+      if (controlBadge.textContent !== badge) controlBadge.textContent = badge;
       element.querySelector('.island-heading').textContent = status.badge || (mode === 'paused' ? 'Agent paused' : mode === 'complete' ? 'Task completed' : mode === 'manual' ? 'You are in control' : 'Agent working');
       const title = element.querySelector('#island-title');
       if (title.textContent !== status.islandLabel) title.textContent = status.islandLabel;
@@ -129,7 +137,8 @@ export function mountNaturalIsland(element, icon) {
           dismissTimer = setTimeout(() => {dismissed = true; reshape('closed');}, 2600);
         }
       }
-      reshape(mode === 'idle' || dismissed ? 'closed' : shape === 'expanded' ? 'expanded' : 'compact');
+      reshape(mode === 'idle' || dismissed ? 'closed' : shape === 'expanded' && !returning ? 'expanded' : 'compact', returning && shape === 'expanded');
+      if (returning && changed) contentMotion?.cancel();
     },
   };
 }

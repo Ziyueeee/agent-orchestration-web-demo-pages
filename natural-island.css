@@ -40,3 +40,68 @@
 .system-bar>span,.system-icons{transition:opacity 180ms ease}
 .phone-screen[data-island-expanded="true"] .system-bar>span,.phone-screen[data-island-expanded="true"] .system-icons{opacity:0}
 @media(prefers-reduced-motion:reduce){.system-bar>span,.system-icons,.island-native-glow,.island-geometry stop{transition:none}}
+
+/* Instagram stays left of the camera. The existing right-hand action opens outward. */
+[data-island-handoff] .system-icons {
+  transform-origin:right center; transform:translateX(8px) scale(.9);
+}
+[data-island-handoff] .natural-island[data-tone="control"] {
+  --island-edge:#101623;
+  --island-glow:#365582;
+}
+[data-island-handoff] [data-tone="control"] .island-native-glow {opacity:.15}
+[data-island-handoff] [data-shape="compact"] .island-control {
+  left:60px; right:auto; width:30px; padding:3px; border-radius:18px;
+  isolation:isolate; background:transparent;
+  transition:width 220ms cubic-bezier(.22,.85,.24,1);
+}
+[data-island-handoff] [data-shape="compact"][data-tone="control"] .island-control {
+  width:102px;
+  transition-duration:280ms;
+}
+[data-island-handoff] [data-shape="compact"] .island-control::before {
+  content:''; position:absolute; inset:0; z-index:-1; border-radius:inherit;
+  background:linear-gradient(110deg,#0c111c,#172035);
+  opacity:0; transition:opacity 160ms ease;
+}
+[data-island-handoff] [data-tone="control"] .island-control::before {opacity:1}
+[data-island-handoff] [data-tone="control"] .island-control::after {
+  content:''; position:absolute; inset:-7px 0;
+}
+[data-island-handoff] [data-shape="compact"] .island-control img {
+  position:absolute;left:3px;top:3px;
+  opacity:1; transform:scale(1);
+  transition:opacity 140ms ease 90ms,transform 180ms ease;
+}
+[data-island-handoff] [data-tone="control"] .island-control img {
+  opacity:0;transform:scale(.86);transition-delay:0ms;
+}
+[data-island-handoff] [data-shape="compact"] .island-badge {
+  display:grid; place-items:center; width:96px; height:24px; border-radius:15px;
+  position:absolute;left:3px;top:3px;background:#006bd0;
+  color:white; font:500 12px/16px Aktiv,sans-serif; white-space:nowrap;
+  opacity:0;transform:translateX(3px);pointer-events:none;
+  clip-path:inset(0 72% 0 0 round 15px);
+  transition:opacity 90ms ease,clip-path 220ms cubic-bezier(.22,.85,.24,1),transform 220ms ease;
+}
+[data-island-handoff] [data-tone="control"] .island-badge {
+  opacity:1;transform:translateX(0);clip-path:inset(0 round 15px);
+  transition:opacity 160ms ease 60ms,clip-path 280ms cubic-bezier(.22,.85,.24,1),transform 240ms ease;
+}
+[data-island-handoff] [data-tone="control"] .island-control:hover .island-badge {background:#005bb5}
+[data-island-handoff] [data-tone="control"] .island-control:active .island-badge {background:#004c98}
+[data-island-handoff] .dock-viewport {transform-origin:50% 100%}
+[data-island-handoff] .dock-viewport[data-handoff] #dock {transition:none}
+[data-island-handoff] .dock-viewport[data-handoff="out"] .dock-status {
+  height:var(--handoff-status-height);padding:var(--handoff-status-padding);
+}
+[data-island-handoff] .dock-viewport[data-handoff="out"] .status-content {height:var(--handoff-header-height)}
+[data-island-handoff] .dock-viewport[data-handoff="out"] .status-toggle {
+  width:16px;min-width:0;height:16px;padding:0;border:.5px solid #717580;background:none;
+}
+@media(prefers-reduced-motion:reduce) {
+  .phone-screen[data-island-handoff] .island-control,
+  .phone-screen[data-island-handoff] .island-control::before,
+  .phone-screen[data-island-handoff] .island-control img,
+  .phone-screen[data-island-handoff] .island-badge {transition:none}
+}
