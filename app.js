@@ -1,10 +1,10 @@
-import {initialState, transition, isAccountChoice, isMessagePrompt} from './model.js?v=message-handoff-1';
+import {initialState, transition, isAccountChoice, isMessagePrompt, DEMO_MESSAGE} from './model.js?v=message-handoff-1';
 import {accounts, accountFor} from './accounts.js';
 import {mountBorderBeam} from './border-beam.js?v=waiting-pulse-2';
 import {mountNaturalIsland} from './natural-island.js?v=side-dock-main-1';
 import {mountSideDock} from './side-dock.js?v=1';
 import {executionStatus} from './execution-status.js?v=message-handoff-1';
-import {mountControlDock} from './control-dock.js?v=side-recenter-1';
+import {mountControlDock} from './control-dock.js?v=keyboard-fold-2';
 import {mountTextSwap} from './text-swap.js?v=text-swap-1';
 import {mountAccountChoice} from './account-choice.js?v=disabled-play-1';
 import {mountMessageKeyboard} from './message-compose.js?v=info-keyboard-1';
@@ -52,20 +52,36 @@ const statusTextSwap = mountTextSwap($('status-text'));
 const agentCursor = mountAgentCursor($('agent-cursor'));
 
 const steps = [
-  {name:'Open Instagram',role:'Agent action',caption:'It starts with a goal',sub:'The agent opens Instagram to find the account',duration:3000,cursor:[102,764]},
-  {name:'Search for a user',role:'Agent action',caption:'Typing the username',sub:'Entering mina.design in the search field',duration:3400,cursor:[199,111]},
-  {name:'Find the account',role:'You choose',caption:'Meet Mina Chen',sub:'Finding the right designer in the search results',duration:3100,cursor:[178,245]},
-  {name:'Open the profile',role:'Agent action',caption:'A closer look at her profile',sub:'Checking her username and bio before following',duration:3300,cursor:[91,369]},
-  {name:'Follow the user',role:'Agent action',caption:'Now following Mina Chen',sub:'The button now says Following',duration:2300,cursor:[91,369]},
-  {name:'Send a message',role:'You take over',caption:'What content do you want to send?',sub:'Add a note for your agent or take control to write the message',duration:0,cursor:[195,712]},
-  {name:'Return to Agent',role:'You return',caption:'Followed. Message sent.',sub:'Replay the demo or jump to any step',duration:900,cursor:[195,712]}
+  {name:'Open Instagram',caption:'It starts with a goal',sub:'The agent opens Instagram to find the account',duration:3000,cursor:[102,764]},
+  {name:'Search for a user',caption:'Typing the username',sub:'Entering mina.design in the search field',duration:3400,cursor:[199,111]},
+  {name:'Find the account',caption:'Meet Mina Chen',sub:'Finding the right designer in the search results',duration:3100,cursor:[178,245]},
+  {name:'Open the profile',caption:'A closer look at her profile',sub:'Checking her username and bio before following',duration:3300,cursor:[91,369]},
+  {name:'Follow the user',caption:'Now following Mina Chen',sub:'The button now says Following',duration:2300,cursor:[91,369]},
+  {name:'Send a message',caption:'What content do you want to send?',sub:'Add a note for your agent or take control to write the message',duration:0,cursor:[195,712]},
+  {name:'Return to Agent',caption:'Followed. Message sent.',sub:'Replay the demo or jump to any step',duration:900,cursor:[195,712]}
 ];
 const stepNumber = index => String(index + 1).padStart(2, '0');
-$('steps').innerHTML = steps.map((step, index) => `
-  <button class="step" data-step="${index}" type="button">
+const demoStages = [
+  {name:'Agent action',step:0},
+  {name:'Dock to side'},
+  {name:'Action required',step:1},
+  {name:'Agent action',step:2},
+  {name:'Take control',step:5},
+  {name:'Tap the message field'},
+  {name:'Return to agent',step:6},
+];
+function currentDemoStage() {
+  if (state.step === 6) return 6;
+  if (state.mode === 'manual' && state.step === 5) return 5;
+  if (state.mode === 'manual' || state.step === 5) return 4;
+  if (state.needsAccountChoice) return 2;
+  if (state.step === 1) return 1;
+  return state.step === 0 ? 0 : 3;
+}
+$('steps').innerHTML = demoStages.map((stage, index) => `
+  <button class="step" data-stage="${index}" ${stage.step === undefined ? '' : `data-step="${stage.step}"`} type="button" aria-label="Step ${index+1} of ${demoStages.length}, ${stage.name}">
     <span class="step-number" aria-hidden="true">${stepNumber(index)}</span>
-    <span class="step-state">${step.role}</span>
-    <span class="step-name">${step.name}</span>
+    <span class="step-name">${stage.name}</span>
   </button>`).join('');
 const stepButtons = $('steps').querySelectorAll('.step');
 
@@ -85,6 +101,7 @@ let timerEnd = 0;
 let remaining = null;
 let typing = null;
 let toastTimer = null;
+let messageTapTimer = null;
 let infoOpen = false;
 let resumeAfterInfo = false;
 let renderKey = '';
@@ -94,6 +111,14 @@ const accountChoice = mountAccountChoice($('dock-status'), () => scale);
 const controlDock = mountControlDock($('dock'), $('drag-handle'), $('dock-viewport'), () => scale, {
   onPlacementChange() {
     syncDockPrompt();
+    if (state.mode === 'auto' && state.step === 1) {
+      render();
+      if ($('dock').dataset.placement === 'right') {
+        clearTimeout(timer);
+        timerEnd = Math.max(timerEnd, performance.now() + 900);
+        timer = setTimeout(() => dispatch({type:'ADVANCE'}), timerEnd - performance.now());
+      }
+    }
     if (infoOpen || screen !== 'mirror' || !(isAccountChoice(state) || isMessagePrompt(state))) return;
     // Wait for the release to commit its placement before presenting a question.
     queueMicrotask(() => {
@@ -120,10 +145,17 @@ const messageKeyboard = mountMessageKeyboard($('message-keyboard'), {
   onVisibility(visible) {
     $('phone-screen').dataset.keyboard = String(visible);
     controlDock.setKeyboard(visible ? $('message-keyboard') : null, state.mode === 'manual');
+    syncPlaybackButton();
   },
   onNotice:toast,
 });
 $('account-options').innerHTML = accounts.map(account => `<button type="button" class="account-option" data-account="${account.username}" aria-label="Choose ${account.username}, ${account.name}">${account.username}</button>`).join('');
+
+function showPhoneOnMobile() {
+  if (innerWidth <= 760) {
+    document.querySelector('.stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+  }
+}
 
 function dispatch(event) {
   const previous = state;
@@ -131,6 +163,8 @@ function dispatch(event) {
   if (next === state) return;
   const takingOver = next.mode === 'manual' && previous.mode !== 'manual';
   if (state.mode === 'auto' && timer) remaining = Math.max(0,timerEnd - performance.now());
+  controlDock.cancelDemoDrag();
+  cancelMessageTap();
   clearTimeout(timer); timer = null;
   clearInterval(typing); typing = null;
   state = next;
@@ -140,6 +174,7 @@ function dispatch(event) {
     agentCursor.reset();
     screen = 'mirror'; infoOpen = false; resumeAfterInfo = false;
     controlDock.cancelDrag();
+    if (event.type === 'REPLAY') controlDock.returnHome();
     $('phone-toast').classList.remove('visible');
     $('phone-toast').textContent = '';
     clearTimeout(toastTimer);
@@ -149,15 +184,14 @@ function dispatch(event) {
   if (!infoOpen && (state.mode !== 'manual' || state.step !== 5 || screen !== 'mirror')) messageKeyboard.close({immediate:['JUMP','REPLAY'].includes(event.type)});
   // Tuck once on handover; manual interactions can keep a pulled-up bar open.
   if (takingOver) controlDock.tuck();
-  if (innerWidth <= 760 && ['START','REPLAY','JUMP'].includes(event.type)) {
-    document.querySelector('.stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
-  }
+  if (['START','REPLAY','JUMP'].includes(event.type)) showPhoneOnMobile();
   if (state.mode === 'auto') {
     const duration = remaining ?? steps[state.step].duration;
     // Focus the search field on arrival; other taps lead into their result.
     if (state.step < 5) agentCursor.cueTap(state.step === 1 ? Math.min(680,duration) : duration-220);
     timerEnd = performance.now() + duration;
     timer = setTimeout(() => dispatch({type:'ADVANCE'}),duration);
+    if (state.step === 1 && screen === 'mirror' && !infoOpen) controlDock.demoDragRight();
     startTyping();
   }
 }
@@ -258,7 +292,31 @@ function messageView() {
   </div>`;
 }
 
+// Show the tucked bar first, then use the same field as a real tap.
+function cancelMessageTap() {
+  if (messageTapTimer === null) return;
+  clearTimeout(messageTapTimer);
+  messageTapTimer = null;
+  $('dm-write')?.removeAttribute('data-demo-tap');
+  syncPlaybackButton();
+}
+function scheduleMessageTap() {
+  cancelMessageTap();
+  const field = $('dm-write');
+  if (!field || infoOpen || screen !== 'mirror') return;
+  showPhoneOnMobile();
+  void field.offsetWidth;
+  field.setAttribute('data-demo-tap','');
+  messageTapTimer = setTimeout(() => {
+    cancelMessageTap();
+    if (field.isConnected && !messageKeyboard.isOpen) field.click();
+  }, 1200);
+  syncPlaybackButton();
+}
+$('phone-screen').addEventListener('pointerdown', cancelMessageTap, {capture:true});
+
 function openMessageKeyboard() {
+  cancelMessageTap();
   if(infoOpen||state.mode!=='manual'||state.step!==5||screen!=='mirror')return;
   naturalIsland.collapseExpanded();
   messageKeyboard.open({draft:state.messageDraft,recipient:accountFor(state).name});
@@ -294,21 +352,26 @@ function render() {
   $('phone-screen').dataset.mode = state.mode;
   $('phone-screen').dataset.step = state.step;
   $('stage-tag').textContent = choosing || messagePrompt ? 'Action required' : {idle:'Ready',auto:'Agent running',paused:'Paused',manual:'Manual control',complete:'Task complete'}[state.mode];
+  const currentStage = currentDemoStage();
   stepButtons.forEach((button, index) => {
-    const done = index < state.step || (index === 6 && state.step === 6 && ['auto','complete'].includes(state.mode));
+    const done = index < currentStage || isComplete;
     if (button.classList.contains('done') !== done) {
       button.classList.toggle('done', done);
       button.querySelector('.step-number').innerHTML = done ? icon('check') : stepNumber(index);
     }
-    const active = index === state.step && !done && !(index === 6 && isManual);
+    const active = index === currentStage && !done;
     button.classList.toggle('active', active);
     if (active) button.setAttribute('aria-current', 'step');
     else button.removeAttribute('aria-current');
   });
-  const playLabel = messagePrompt ? 'Take control to write' : choosing ? 'Choose an account' : {idle:'Start demo',auto:'Pause demo',paused:'Resume demo',manual:'Return to agent',complete:'Play again'}[state.mode];
-  $('play').innerHTML = `${icon(state.mode==='auto'?'pause':isComplete?'replay':'play')}<span>${playLabel}</span>`;
+  syncPlaybackButton();
   $('caption-title').textContent = messagePrompt?'What content do you want to send?':choosing?'Which account did you have in mind?':state.mode==='idle'?'Your task is ready':isManual?'You are in control':state.mode==='paused'?'Paused. Your progress is saved.':state.step===6&&state.mode==='auto'?'Finishing the task':state.step===2?`Meet ${account.name}`:state.step===3?'A closer look at the profile':state.step===4?`Now following ${account.name}`:current.caption;
   $('caption-subtitle').textContent = messagePrompt?current.sub:choosing?'Choose in the dialog to continue':isManual&&state.sentMessage?'Message sent. Return to Agent to finish':isManual&&state.step===5?'Write your message, then tap Send':isManual?'Use Instagram, then return control to the agent':state.mode==='paused'?'Resume the demo or select Take control':state.mode==='idle'?(document.body.matches('.showcase-a,.showcase-curtain')?'Tap play in the phone to begin':'Press Start to watch the agent work'):state.step===6&&state.mode==='auto'?'The agent is closing out the task':state.step===3?'Checking the username and bio before following':current.sub;
+  if (currentStage === 1) {
+    const docked = controlDock.isSideDocked();
+    $('caption-title').textContent = docked ? 'The agent keeps working' : 'Docking the control bar';
+    $('caption-subtitle').textContent = docked ? 'The bar returns when your input is needed' : 'The bar moves aside while the agent searches';
+  }
   $('dock').hidden = screen !== 'mirror';
   $('agent-cursor').style.display = screen === 'mirror' ? '' : 'none';
   $('edge-light').style.display = screen === 'mirror' ? '' : 'none';
@@ -387,6 +450,28 @@ function bindApp() {
   }));
 }
 
+function readyForMessageTap() {
+  return state.mode === 'manual' && state.step === 5 && screen === 'mirror' &&
+    !infoOpen && !messageKeyboard.isOpen;
+}
+
+function syncPlaybackButton() {
+  const playing = state.mode === 'auto' || messageTapTimer !== null;
+  const label = playing ? 'Pause demo' : readyForMessageTap() ? 'Play input demo'
+    : isMessagePrompt(state) ? 'Take control to write' : isAccountChoice(state) ? 'Choose an account'
+    : {idle:'Start demo',paused:'Resume demo',manual:'Return to agent',complete:'Play again'}[state.mode];
+  $('play').innerHTML = `${icon(playing?'pause':state.mode==='complete'?'replay':'play')}<span>${label}</span>`;
+}
+
+// Only the presentation controls simulate a tap. Phone controls always act directly.
+function toggleDemoPlayback() {
+  if (messageTapTimer !== null) { cancelMessageTap(); return; }
+  if (readyForMessageTap()) { scheduleMessageTap(); return; }
+  const playInput = isMessagePrompt(state) && !infoOpen;
+  togglePlayback();
+  if (playInput && readyForMessageTap()) scheduleMessageTap();
+}
+
 function togglePlayback() {
   if(infoOpen) closeInfo();
   if(isMessagePrompt(state)) {screen='mirror';dispatch({type:'TAKEOVER'});return;}
@@ -396,6 +481,7 @@ function togglePlayback() {
   dispatch({type:state.mode==='auto'?'PAUSE':state.mode==='manual'?'RELEASE':state.mode==='complete'?'REPLAY':'START'});
 }
 function openInfo() {
+  cancelMessageTap();
   if(state.mode==='complete') return;
   messageKeyboard.close();
   resumeAfterInfo = state.mode==='auto';
@@ -415,7 +501,7 @@ function closeInfo() {
   resumeAfterInfo = false;
   $(state.mode === 'manual' ? 'status-toggle' : 'add-info').focus({preventScroll:true});
 }
-$('play').addEventListener('click',togglePlayback);
+$('play').addEventListener('click',toggleDemoPlayback);
 $('replay').addEventListener('click',()=>dispatch({type:'REPLAY'}));
 $('status-toggle').addEventListener('click',togglePlayback);
 $('side-return').addEventListener('click',()=>{
@@ -427,13 +513,45 @@ $('account-options').addEventListener('click',event=>{
   const option = event.target.closest('[data-account]');
   if(option && !infoOpen && screen === 'mirror') dispatch({type:'CHOOSE_ACCOUNT',username:option.dataset.account});
 });
-$('steps').addEventListener('click',event=>{const button=event.target.closest('[data-step]');if(button)dispatch({type:'JUMP',step:Number(button.dataset.step)});});
+$('steps').addEventListener('click',event=>{
+  const button = event.target.closest('[data-stage]');
+  if (!button) return;
+  const stage = Number(button.dataset.stage);
+  if (stage === 1) {
+    dispatch({type:'JUMP',step:0});
+    controlDock.returnHome();
+    dispatch({type:'START'});
+    dispatch({type:'ADVANCE'});
+    return;
+  }
+  if (stage === 5) {
+    if (state.mode === 'manual' && state.step === 5 && screen === 'mirror' && !infoOpen) {
+      // A step jump prepares the field without starting playback or clearing a draft.
+      cancelMessageTap();
+      if (messageKeyboard.isOpen) messageKeyboard.close();
+      else controlDock.tuck();
+    } else {
+      if (!isMessagePrompt(state) || infoOpen || screen !== 'mirror') dispatch({type:'JUMP',step:5});
+      dispatch({type:'TAKEOVER'});
+    }
+    showPhoneOnMobile();
+    return;
+  }
+  if (stage === 6) {
+    dispatch({type:'JUMP',step:5});
+    dispatch({type:'TAKEOVER'});
+    dispatch({type:'EDIT_MESSAGE',text:DEMO_MESSAGE});
+    dispatch({type:'SEND_MESSAGE'});
+    return;
+  }
+  dispatch({type:'JUMP',step:demoStages[stage].step});
+});
 $('take-control').addEventListener('click',()=>{
   if(state.mode==='manual'){dispatch({type:'RELEASE'});toast(isMessagePrompt(state)?'Write your message to continue':isAccountChoice(state)?'Choose an account to continue':'The agent has resumed');}
   else{dispatch({type:'TAKEOVER'});toast('You are now in control');}
 });
 $('add-info').addEventListener('click',openInfo);
-$('back').addEventListener('click',()=>{messageKeyboard.close();screen='task';renderKey='';render();});
+$('back').addEventListener('click',()=>{controlDock.cancelDemoDrag();messageKeyboard.close();screen='task';renderKey='';render();});
 
 function resizePhone() {
   const presentation = document.body.classList.contains('presentation');
@@ -459,7 +577,7 @@ document.addEventListener('keydown',event=>{
   if (event.key==='Escape') {if(messageKeyboard.isOpen){dismissKeyboard();return;}if(naturalIsland.collapseExpanded())return;if(infoOpen)closeInfo();else setPresentation(false);return;}
   if (messageKeyboard.isOpen) return;
   if (['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)) return;
-  if (event.code==='Space' && !document.activeElement?.closest('button')) {event.preventDefault();togglePlayback();}
+  if (event.code==='Space' && !document.activeElement?.closest('button')) {event.preventDefault();toggleDemoPlayback();}
   if (event.key.toLowerCase()==='r') dispatch({type:'REPLAY'});
   if (event.key==='ArrowRight') dispatch({type:'JUMP',step:state.step+1});
   if (event.key==='ArrowLeft') dispatch({type:'JUMP',step:state.step-1});
@@ -472,3 +590,5 @@ if (demoParams.get('preview') === 'side-recenter') {
   dispatch({type:'JUMP',step:4});
   controlDock.dockToSide('right');
 }
+if (demoParams.get('at') === 'keyboard') $('steps').querySelector('[data-stage="5"]').click();
+if (demoParams.get('at') === 'dock') $('steps').querySelector('[data-stage="1"]').click();

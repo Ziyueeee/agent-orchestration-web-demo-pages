@@ -40,6 +40,18 @@
   cursor:grab;
 }
 .drag-handle .drag-grip { display:grid; grid-template-columns:repeat(3,2.5px); gap:1px; width:9.5px; height:6px; background:none; border-radius:0; }
+/* The touch cue travels with the real grip and disappears on release. */
+.dock[data-demo-drag] .drag-handle::after {
+  content:''; position:absolute; pointer-events:none; border-radius:50%;
+  width:28px; height:28px; left:50%; top:calc(16px + 9px * var(--side-fold));
+  translate:-50% -50%; border:1.5px solid #fffffff0; background:#ffffff38;
+  box-shadow:0 1px 5px #12192b55,0 0 0 5px #ffffff24;
+  animation:demo-press 840ms ease-in-out both;
+}
+@keyframes demo-press {
+  0%,100% { opacity:0; scale:1.15; }
+  18%,85% { opacity:1; scale:1; }
+}
 .drag-grip i { width:2.5px; height:2.5px; border-radius:50%; background:#ffffff80; }
 .drag-handle:hover .drag-grip i,.drag-handle:focus-visible .drag-grip i { background:#fff; }
 .drag-handle:focus-visible { outline:1px solid #ffffffb3; outline-offset:-7px; }
@@ -124,12 +136,12 @@
 }
 .dock.is-dragging {
   scale:1.03;
-  transition:scale 140ms ease-out; user-select:none;
+  transition:scale 120ms ease-out; user-select:none;
 }
 .status-content,.dock-toolbar>*,.info-form>* { transition:opacity 140ms ease-out; }
 .dock.is-dragging .dock-toolbar,.dock.is-dragging .info-form { box-shadow:0 7px 16px #0000000d,0 29px 29px #0000000a,0 65px 39px #00000005; }
 .dock.is-dragging,.dock.is-dragging .dock-status,.dock.is-dragging .drag-handle { cursor:grabbing; }
-.dock.is-dragging .status-content,.dock.is-dragging .dock-toolbar>*,.dock.is-dragging .info-form>* { opacity:.38; pointer-events:none; }
+.dock.is-dragging .dock-toolbar>*,.dock.is-dragging .info-form>* { opacity:.38; pointer-events:none; }
 .dock.is-dragging .account-choice { pointer-events:none; }
 .dock.is-dragging .dock-action:disabled { opacity:.38!important; }
 /* The dark surface and its six dots persist from the floating bar to the edge. */
@@ -143,7 +155,7 @@
   --settle:360ms cubic-bezier(.22,.85,.24,1);
   transition:translate var(--settle), --side-fold var(--settle), scale 150ms ease-out;
 }
-.dock.is-dragging[data-placement] { transition:scale 140ms ease-out; }
+.dock.is-dragging[data-placement] { transition:scale 120ms ease-out; }
 /* Fold the same status surface into the edge strip (Figma 2840:145245). */
 .dock-status-surface {
   clip-path:inset(
@@ -174,6 +186,11 @@
   transform:translateY(calc(11px * var(--side-fold)));
 }
 .dock .status-content,.dock .dock-shoulder { opacity:clamp(0,calc(1 - 1.8 * var(--side-fold)),1); }
+/* Frame-driven release keeps position, clipping and corners on one spring. */
+.dock[data-motion="settling"] { transition:scale 160ms cubic-bezier(.2,.7,.2,1); }
+.dock:is(.is-dragging,[data-motion="settling"]) .dock-toolbar { transition:none; }
+.dock.is-dragging .dock-status-surface { box-shadow:inset 0 0 8px #ffffff40,0 8px 16px #12192b26; }
+.dock[data-attention-return] .dock-toolbar>* { transition:opacity 120ms ease-out 100ms; }
 .dock .account-choice { filter:opacity(clamp(0,calc(1 - 2 * var(--side-fold)),1)); }
 .dock .drag-handle {
   left:calc(50% + var(--grip-shift, 0px) * var(--side-fold));

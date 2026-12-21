@@ -74,6 +74,24 @@
 .dm-camera{width:35px;height:35px;border-radius:50%;background:#0095f6;color:white;display:grid;place-items:center;flex-shrink:0}
 .dm-camera svg{width:21px;height:21px}
 .dm-write{flex:1;min-width:0;text-align:left;font-size:14px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:7px 0}
+/* One quiet finger press, distinct from the agent cursor. */
+.dm-write[data-demo-tap] { position:relative; }
+.dm-write[data-demo-tap]::after {
+  content:''; position:absolute; pointer-events:none; left:40%; top:50%;
+  width:25px; height:25px; border-radius:50%; translate:-50% -50%;
+  background:#12192b24; border:1.5px solid #12192b66;
+  box-shadow:0 0 0 4px #12192b0d; opacity:0;
+  animation:message-tap 460ms ease-in-out 740ms;
+}
+@keyframes message-tap {
+  0% { opacity:0; scale:1.14 }
+  35% { opacity:1; scale:1 }
+  70% { opacity:1; scale:.8 }
+  100% { opacity:0; scale:1.08 }
+}
+@media(prefers-reduced-motion:reduce) {
+  .dm-write[data-demo-tap]::after { animation:none }
+}
 .dm-composer>svg{height:23px;width:23px}
 .phone-screen[data-keyboard="true"] .dm-composer{opacity:0;pointer-events:none}
 .phone-screen[data-mode="paused"][data-step="5"] .dm-composer{opacity:0}

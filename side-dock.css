@@ -110,7 +110,8 @@
 .phone-screen[data-side-handoff] #dock .edge-form{top:calc(40px - var(--h))}
 .phone-screen[data-side-handoff] #dock[data-side] .edge-form{pointer-events:auto;cursor:grab}
 .phone-screen[data-side-handoff] #dock[data-side] .side-return{pointer-events:auto}
-.phone-screen[data-side-handoff] #dock .dock-status-surface,.phone-screen[data-side-handoff] #dock .drag-handle .drag-grip{opacity:clamp(0,calc((1 - var(--side-fold)) * 2),1)}
+.phone-screen[data-side-handoff] #dock .dock-status-surface{opacity:1}
+.phone-screen[data-side-handoff] #dock .drag-handle .drag-grip{opacity:clamp(0,calc((1 - var(--side-fold)) * 2),1)}
 .phone-screen[data-side-handoff] #dock[data-side] .drag-handle{top:calc(40px - var(--edge-height,40px));height:var(--edge-height,40px);width:24px}
 .phone-screen[data-side-handoff] #dock[data-side]:has(.edge-form[data-tone="running"]) .drag-handle{width:78px;min-height:44px}
 .phone-screen[data-side-handoff] #dock[data-side] .edge-form[data-tone="manual"] .side-return{position:relative;overflow:visible}
@@ -146,8 +147,11 @@
   }
 }
 
-/* The keyboard carries the bottom strip first. Its right shoulder docks second.
-   Both endpoints share the original, full-size Return to Agent button. */
+/* Keep vertical travel locked to the keyboard. The button leads the right
+   edge into place while the left edge follows on a longer curve. */
+@property --keyboard-lead {
+  syntax:"<number>"; inherits:true; initial-value:0;
+}
 @property --keyboard-dock-y {
   syntax:"<length>"; inherits:false; initial-value:0px;
 }
@@ -157,49 +161,106 @@
   --cut-start:calc((50% + 8px - var(--side-width)) * var(--fold));
   --cut-end:calc((50% - 8px) * var(--fold));
   --cap-top:calc((46px - var(--edge-height)) * var(--fold));
-  translate:calc(var(--keyboard-edge-x) * var(--fold)) var(--keyboard-dock-y) !important;
+  --lead-offset:calc(var(--keyboard-inset) * (var(--keyboard-lead) - var(--fold)));
+  translate:calc(var(--keyboard-edge-x) * var(--fold) + var(--lead-offset)) var(--keyboard-dock-y) !important;
   pointer-events:none;
   transition:--keyboard-dock-y var(--message-keyboard-motion),
-    --side-fold 240ms cubic-bezier(.36,0,.18,1) 170ms;
+    --keyboard-lead 200ms cubic-bezier(.22,.72,.25,1),
+    --side-fold 220ms cubic-bezier(.24,.54,.26,1);
 }
 .phone-screen[data-mode="manual"] #dock[data-keyboard-trip="closing"] {
   transition:--keyboard-dock-y 280ms cubic-bezier(.22,.8,.22,1),
-    --side-fold 235ms cubic-bezier(.24,.72,.28,1);
+    --keyboard-lead 280ms cubic-bezier(.32,0,.22,1),
+    --side-fold 290ms cubic-bezier(.24,.72,.28,1);
 }
 .phone-screen[data-mode="manual"] #dock[data-keyboard-trip] .dock-status {
   height:46px;
 }
 .phone-screen[data-side-handoff] #dock[data-keyboard-trip][data-placement="bottom"] .dock-status { pointer-events:auto }
-.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .dock-status-surface {
+.phone-screen[data-side-handoff] #dock:is([data-keyboard-trip],[data-manual-fold]) .dock-status-surface {
   inset:var(--cap-top) var(--cut-end) 0 var(--cut-start);
   clip-path:none; opacity:1; animation:none;
   border-radius:calc(20px - 1px * var(--fold)) calc(20px * (1 - var(--fold)))
     0 calc(19px * var(--fold));
 }
-.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .status-content {
+.phone-screen[data-side-handoff] #dock:is([data-keyboard-trip],[data-manual-fold]) .status-content {
   position:absolute; z-index:3; top:calc(13px - 2px * var(--fold));
   left:calc(var(--cut-start) + 12px - 2px * var(--fold));
   right:calc(var(--cut-end) + 12px - 3px * var(--fold));
   height:28px; gap:0; opacity:1; transition:none; pointer-events:none;
 }
-.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .status-toggle {
+.phone-screen[data-side-handoff] #dock:is([data-keyboard-trip],[data-manual-fold]) .status-toggle {
   min-width:calc(111px - 3px * var(--fold));
   padding-inline:calc(12px - 3px * var(--fold)); pointer-events:auto;
 }
-.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .status-text {
+.phone-screen[data-side-handoff] #dock:is([data-keyboard-trip],[data-manual-fold]) .status-text {
   opacity:clamp(0,calc(1 - 2.8 * var(--fold)),1);
 }
-.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .edge-face,
-.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .side-return,
+.phone-screen[data-side-handoff] #dock:is([data-keyboard-trip],[data-manual-fold]) .edge-face,
+.phone-screen[data-side-handoff] #dock:is([data-keyboard-trip],[data-manual-fold]) .side-return { visibility:hidden }
 .phone-screen[data-side-handoff] #dock[data-keyboard-trip] .dock-toolbar { visibility:hidden }
-.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .edge-form { top:4px }
-.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .edge-face::before,
-.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .edge-face::after { visibility:visible }
-.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .drag-handle { pointer-events:auto }
-.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .drag-grip {
+.phone-screen[data-side-handoff] #dock:is([data-keyboard-trip],[data-manual-fold]) .edge-form { top:4px }
+.phone-screen[data-side-handoff] #dock:is([data-keyboard-trip],[data-manual-fold]) .edge-face::before,
+.phone-screen[data-side-handoff] #dock:is([data-keyboard-trip],[data-manual-fold]) .edge-face::after { visibility:visible }
+.phone-screen[data-side-handoff] #dock:is([data-keyboard-trip],[data-manual-fold]) .drag-handle { pointer-events:auto }
+.phone-screen[data-side-handoff] #dock:is([data-keyboard-trip],[data-manual-fold]) .drag-grip {
   opacity:clamp(0,calc(1 - 2 * var(--side-fold)),1);
 }
-.phone-screen[data-side-handoff] #dock[data-keyboard-trip]:has(.edge-form[data-grip="plain"]) .drag-grip {visibility:hidden}
+.phone-screen[data-side-handoff] #dock:is([data-keyboard-trip],[data-manual-fold]):has(.edge-form[data-grip="plain"]) .drag-grip {visibility:hidden}
 @media(prefers-reduced-motion:reduce) {
   .phone-screen[data-mode="manual"] #dock[data-keyboard-trip] { transition:none }
+}
+
+/* A single blue action and dark cap persist through pickup, folding and release. */
+.phone-screen[data-mode="manual"] #dock[data-manual-fold] {
+  --fold:var(--side-fold);
+  --cut-start:calc((50% + var(--side-cut-left,-8px)) * var(--fold));
+  --cut-end:calc((50% + var(--side-cut-right,-8px)) * var(--fold));
+  --cap-top:calc((46px - var(--edge-height)) * var(--fold));
+}
+.phone-screen[data-side-handoff] #dock[data-manual-fold] .dock-status { height:46px; }
+.phone-screen[data-side-handoff] #dock[data-manual-fold] .status-text {
+  overflow:hidden; white-space:nowrap;
+}
+.phone-screen[data-side-handoff] #dock[data-manual-fold] .status-toggle { flex-shrink:0; }
+.phone-screen[data-side-handoff] #dock[data-manual-fold][data-peek-side="left"] .status-toggle { translate:calc(-17px * var(--fold)) 0; }
+.phone-screen[data-side-handoff] #dock[data-manual-fold] .dock-shoulder { opacity:clamp(0,calc(1 - 3 * var(--fold)),1); }
+
+
+/* Keep the keyboard handoff on a single surface. Round the free corners
+   between contacts and attach both sets of shoulders to their moving edges. */
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] {
+  --lift:clamp(0,calc(9 * var(--keyboard-lead)),1);
+  --contact:clamp(0,calc(5 * var(--keyboard-lead) - 4),1);
+}
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .dock-status-surface {
+  border-radius:calc(20px - 1px * var(--fold)) calc(20px * (1 - var(--contact)))
+    calc(20px * var(--lift) * (1 - var(--contact))) calc(19px * var(--lift));
+}
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .dock-shoulder {
+  opacity:calc(1 - var(--lift));
+}
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .dock-shoulder-left { left:calc(var(--cut-start) - 8px) }
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .dock-shoulder-right { right:calc(var(--cut-end) - 8px) }
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .status-text {
+  transition:none;
+  opacity:clamp(0,calc(1 - 2.6 * var(--fold)),1);
+  translate:calc(-12px * var(--fold)) 0;
+}
+/* Soften only the receding end. The return button keeps its full contrast. */
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip="opening"] .dock-status-surface {
+  --tail-alpha:clamp(.22,max(1 - 2.5 * var(--fold), 2 * var(--fold) - 1),1);
+  mask-image:linear-gradient(to right, rgb(0 0 0 / var(--tail-alpha)), #000 calc(100% - 128px));
+}
+/* Let the top grip fade before the side grip takes its place. */
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .drag-handle {
+  top:-5px; left:calc(50% + (22px - var(--side-width)) * var(--fold));
+}
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .drag-grip {
+  translate:0 calc(14px * var(--fold));
+  opacity:clamp(0,calc(1 - 2.6 * var(--fold)),1);
+}
+.phone-screen[data-side-handoff] #dock[data-keyboard-trip] .edge-form {
+  right:var(--cut-end); left:auto;
+  opacity:clamp(0,calc(10 * var(--fold) - 9),1);
 }

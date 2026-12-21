@@ -13,6 +13,7 @@ export function mountSideDock(phone, dock) {
   dock.style.setProperty('--edge-height','42px');
 
   function sync() {
+    dock.toggleAttribute('data-manual-fold', phone.dataset.mode === 'manual' && !dock.hasAttribute('data-note'));
     content.dataset.edge = dock.dataset.peekSide || 'right';
     content.dataset.tone = dock.hasAttribute('data-note') ? 'note'
       : dock.hasAttribute('data-attention') ? 'required'

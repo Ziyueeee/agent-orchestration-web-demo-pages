@@ -36,6 +36,10 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
   let position = {x:0,y:0};
   let drag = null;
   let moveFrame = null;
+  let settleFrame = null;
+  let demoTimer = null;
+  let releaseVelocity = {x:0,y:0,fold:0};
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let placement = 'floating';
   let keyboard = null;
   const folded = () => placement === 'left' || placement === 'right';
@@ -68,16 +72,85 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
     dock.style.translate = `${position.x}px ${position.y}px`;
     dock.style.setProperty('--side-fold', String(fold));
     const travelling = dock.hasAttribute('data-keyboard-trip');
-    if (travelling) dock.style.setProperty('--keyboard-dock-y', position.y + 'px');
-    toolbar.inert = !!drag || placement !== 'floating';
-    regions[0].inert = !!drag || (folded() && !travelling);
+    if (travelling) {
+      dock.style.setProperty('--keyboard-dock-y', position.y + 'px');
+      dock.style.setProperty('--keyboard-lead', String(fold));
+    }
+    const dragging = !!drag || dock.hasAttribute('data-demo-drag');
+    toolbar.inert = dragging || placement !== 'floating';
+    regions[0].inert = dragging || (folded() && !travelling && screen.closest('[data-mode]')?.dataset.mode !== 'manual');
+  }
+
+  function visibleState() {
+    const style = getComputedStyle(dock);
+    const [x = 0, y = 0] = style.translate.split(/\s+/).map(parseFloat);
+    return {x:x || 0, y:y || 0, fold:parseFloat(style.getPropertyValue('--side-fold')) || 0};
+  }
+  function stopSettle() {
+    const shown = visibleState();
+    clearTimeout(demoTimer);
+    demoTimer = null;
+    if (dock.hasAttribute('data-demo-drag')) {
+      delete dock.dataset.demoDrag;
+      lock(false);
+    }
+    cancelAnimationFrame(settleFrame);
+    settleFrame = null;
+    return shown;
+  }
+  // A critically damped spring carries the release speed into the shared
+  // position/fold track. Re-grabbing reads its rendered frame, never its target.
+  function animateSettle(from, target, targetFold, velocity) {
+    const distance = Math.hypot(target.x-from.x, target.y-from.y);
+    const duration = dock.hasAttribute('data-attention-return') ? 350 :
+      clamp(220 + Math.max(distance, Math.abs(targetFold-from.fold)*180)*.42, 220, 330);
+    const omega = 9 / (duration / 1000);
+    const end = {...target,fold:targetFold};
+    const speed = {};
+    for (const axis of ['x','y','fold']) {
+      const delta = end[axis]-from[axis];
+      const v = velocity[axis] || 0;
+      speed[axis] = Math.sign(delta)*clamp(v*Math.sign(delta),0,Math.abs(delta)*omega*.65);
+    }
+    dock.dataset.motion = 'settling';
+    position = {x:from.x,y:from.y};
+    paint(from.fold);
+    if (reduced.matches) {
+      position = target; paint(targetFold);
+      delete dock.dataset.motion; delete dock.dataset.attentionReturn;
+      return;
+    }
+    let started;
+    const frame = now => {
+      started ??= now;
+      const elapsed = now-started;
+      const t = elapsed/1000;
+      const current = {};
+      for (const axis of ['x','y','fold']) {
+        const offset = from[axis]-end[axis];
+        current[axis] = end[axis] + (offset + (speed[axis]+omega*offset)*t)*Math.exp(-omega*t);
+      }
+      position = {x:current.x,y:current.y};
+      paint(clamp(current.fold,0,1));
+      if (elapsed < duration) settleFrame = requestAnimationFrame(frame);
+      else {
+        position = target; paint(targetFold);
+        void dock.offsetWidth;
+        delete dock.dataset.motion; delete dock.dataset.attentionReturn;
+        settleFrame = null;
+      }
+    };
+    settleFrame = requestAnimationFrame(frame);
   }
 
   function settle(next, target, anchored = false, keyboardTrip = false) {
+    const shown = stopSettle();
+    const velocity = releaseVelocity;
+    releaseVelocity = {x:0,y:0,fold:0};
     const wasSide = folded();
     const beforeHeight = dock.offsetHeight;
     const changed = next !== placement;
-    const displayed = getComputedStyle(dock).translate.split(/\s+/).map(parseFloat);
+    const displayed = [shown.x,shown.y];
     if (!keyboardTrip) delete dock.dataset.keyboardTrip;
     placement = next;
     dock.dataset.placement = next;
@@ -95,6 +168,7 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
       dock.style.translate = `${displayed[0] || 0}px ${(displayed[1] || 0) + delta}px`;
       void dock.offsetWidth;
       dock.style.removeProperty('transition');
+      shown.y += delta;
       if (!anchored) target = {...target, y:target.y + delta};
     }
     position = target;
@@ -109,7 +183,45 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
       dock.style.setProperty('--bottom-arrival', Math.min(270, Math.round(140 + distance * .65)) + 'ms');
     }
     dock.dataset.release = next === 'floating' ? 'return' : 'snap';
-    paint();
+    const destination = {...position};
+    if (keyboardTrip) { delete dock.dataset.motion; paint(); }
+    else animateSettle(shown, destination, folded() ? 1 : 0, velocity);
+  }
+
+  // Use the real grip, fold and release spring. A pointer can pick up the
+  // displayed frame at any point, including during the simulated press.
+  function demoDragRight() {
+    if (drag || keyboard || placement !== 'floating') return;
+    demoTimer = setTimeout(() => {
+      const start = stopSettle();
+      const edge = edgeX('right');
+      const y = Math.max(geometry().top, start.y - 84);
+      if (reduced.matches) {
+        settle('right', {x:edge, y});
+        return;
+      }
+      dock.dataset.peekSide = 'right';
+      dock.dataset.demoDrag = '';
+      lock(true);
+      const pressed = performance.now();
+      const frame = now => {
+        const t = clamp((now - pressed - 160) / 680, 0, 1);
+        const progress = t * t * (3 - 2 * t);
+        // Lift slightly ahead of the horizontal movement, then let the
+        // existing snap finish the last few pixels against the glass.
+        const x = start.x + (edge - 12 - start.x) * progress;
+        position = {x, y:start.y + (y - start.y) * progress - 17 * Math.sin(Math.PI * progress)};
+        paint(foldAt(x));
+        if (t < 1) settleFrame = requestAnimationFrame(frame);
+        else settle('right', {x:edge, y});
+      };
+      settleFrame = requestAnimationFrame(frame);
+    }, 1050);
+  }
+  function cancelDemoDrag() {
+    clearTimeout(demoTimer);
+    demoTimer = null;
+    if (dock.hasAttribute('data-demo-drag')) settle('floating', {x:0,y:0}, true);
   }
 
   function dockToSide(side) {
@@ -132,6 +244,13 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
     if (!drag) return;
     const {scale, bounds, visible, visibleFold, latestX, latestY, x, y} = drag;
     const raw = {x:visible.x+(latestX-x)/scale, y:visible.y+(latestY-y)/scale};
+    const now = performance.now();
+    const dt = (now-drag.motionTime)/1000;
+    if (dt > .004) {
+      const last = drag.motionPosition;
+      drag.velocity = {x:(raw.x-last.x)/dt,y:(raw.y-last.y)/dt};
+      drag.motionTime = now; drag.motionPosition = raw;
+    }
     const dx = raw.x - visible.x;
     const towardCenter = dx * (placement === 'left' ? 1 : -1);
     drag.destination = raw;
@@ -164,6 +283,9 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
     const fromSide = folded();
     const tapped = drag.maxDistance < 6 && Math.hypot(dx,dy) < 6;
     void getComputedStyle(dock).translate;
+    if (!cancelled && performance.now()-drag.motionTime < 90) {
+      releaseVelocity = {...drag.velocity,fold:Math.sign(position.x)*(drag.velocity.x || 0)/85};
+    }
     drag = null;
     lock(false);
     if (cancelled || (!fromSide && destination.y < bounds.top)) {
@@ -191,9 +313,10 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
     event.preventDefault();
     // Translation is independent of the lift scale, including during rebound.
     // Reading the transform lets another drag interrupt it without a jump.
-    const style = getComputedStyle(dock);
-    const translation = style.translate.split(/\s+/).map(parseFloat);
-    const visibleFold = parseFloat(style.getPropertyValue('--side-fold')) || 0;
+    const shown = stopSettle();
+    const translation = [shown.x,shown.y];
+    const visibleFold = shown.fold;
+    delete dock.dataset.motion; delete dock.dataset.attentionReturn;
     const logicalScale = getScale();
     const bounds = geometry();
     bounds.resistBottom = dock.hasAttribute('data-bottom-snap') && placement === 'floating' &&
@@ -202,7 +325,8 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
     delete dock.dataset.keyboardTrip;
     drag = {direction:null,sampleX:event.clientX,sampleY:event.clientY,maxDistance:0,pointerId:event.pointerId, x:event.clientX, y:event.clientY,
       latestX:event.clientX, latestY:event.clientY, origin:{...position},
-      visible, visibleFold, destination:visible, bounds, scale:logicalScale};
+      visible, visibleFold, destination:visible, bounds, scale:logicalScale,
+      motionTime:performance.now(),motionPosition:visible,velocity:{x:0,y:0}};
     position = visible;
     lock(true);
     // Freeze the current release animation before following the new pointer.
@@ -274,6 +398,8 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
           const [, y = 0] = getComputedStyle(dock).translate.split(/\s+/).map(parseFloat);
           dock.style.setProperty('--keyboard-dock-y', (y || 0) + 'px');
           dock.style.setProperty('--keyboard-edge-x', edgeX('right') + 'px');
+          dock.style.setProperty('--keyboard-inset', (screen.clientWidth - status.offsetWidth) / 2 + 'px');
+          dock.style.setProperty('--keyboard-lead', getComputedStyle(dock).getPropertyValue('--side-fold'));
         }
         dock.dataset.keyboardTrip = panel ? 'opening' : 'closing';
         // Commit the current position before the keyboard and fold start their own tracks.
@@ -286,7 +412,9 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
     },
     cancelDrag() { finish(true); },
     returnHome() {
+      if (!drag && placement === 'floating' && Math.abs(position.x)<.1 && Math.abs(position.y)<.1) return;
       finish(true);
+      dock.setAttribute('data-attention-return','');
       settle('floating', {x:0,y:0}, true);
     },
     tuck() {
@@ -298,6 +426,8 @@ export function mountControlDock(dock, handle, screen, getScale, {onPlacementCha
       settle('bottom', {x:0,y:bottom()});
     },
     reveal,
+    demoDragRight,
+    cancelDemoDrag,
     isSideDocked: folded,
     dockToSide,
   };

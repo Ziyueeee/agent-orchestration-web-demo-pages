@@ -54,7 +54,8 @@ export function mountAccountChoice(root, getScale) {
     const afterPanel = panel.getBoundingClientRect();
     const sy = beforeSurface.height / afterSurface.height;
     const dy = (beforeHeader.top + beforeHeader.height / 2 - afterHeader.top - afterHeader.height / 2) / scale;
-    const timing = {duration:open ? 420 : 230, delay:open ? 0 : 90, easing:'cubic-bezier(.22,.8,.22,1)', fill:'both'};
+    const returning = root.closest('.dock')?.hasAttribute('data-attention-return');
+    const timing = {duration:open ? (returning ? 270 : 320) : 230, delay:open ? (returning ? 80 : 0) : 90, easing:'cubic-bezier(.22,.8,.22,1)', fill:'both'};
     motions.push(surface.animate([
       {transform:`scaleY(${sy})`, borderTopLeftRadius:`20px ${20 / sy}px`, borderTopRightRadius:`20px ${20 / sy}px`},
       {transform:'scaleY(1)', borderTopLeftRadius:'20px 20px', borderTopRightRadius:'20px 20px'},
@@ -63,7 +64,7 @@ export function mountAccountChoice(root, getScale) {
     if (open) {
       const fromY = panelOpacity > 0 ? (beforePanel.top - afterPanel.top) / scale : 12;
       motions.push(panel.animate([{opacity:panelOpacity, transform:`translateY(${fromY}px)`},{opacity:1, transform:'translateY(0)'}],
-        {duration:240, delay:panelOpacity > 0 ? 0 : 120, easing:'cubic-bezier(.22,.8,.22,1)', fill:'both'}));
+        {duration:returning ? 220 : 200, delay:panelOpacity > 0 ? 0 : returning ? 140 : 100, easing:'cubic-bezier(.22,.8,.22,1)', fill:'both'}));
     } else if (wasOpen || panelOpacity > 0) {
       const fromY = (beforePanel.top - afterPanel.top) / scale;
       motions.push(panel.animate([{opacity:panelOpacity, transform:`translateY(${fromY}px)`},{opacity:0, transform:`translateY(${fromY + 6}px)`}],
