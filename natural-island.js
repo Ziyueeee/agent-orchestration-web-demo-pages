@@ -113,8 +113,6 @@ export function mountNaturalIsland(element, icon) {
     update(state, status) {
       const changed = mode !== state.mode;
       mode = state.mode;
-      const returning = status.action === 'release';
-      expand.hidden = returning;
       if (changed) clearTimeout(holdTimer);
       element.dataset.mode = mode;
       element.dataset.tone = status.tone;
@@ -123,7 +121,7 @@ export function mountNaturalIsland(element, icon) {
       const nativeIcon = status.nativeIcon || {idle:'resume',auto:'pause',paused:'resume',manual:'action-required',complete:'complete'}[mode];
       const iconPath = `assets/island-${nativeIcon}.svg`;
       if (controlIcon.getAttribute('src') !== iconPath) controlIcon.setAttribute('src', iconPath);
-      const badge = phone.hasAttribute('data-island-handoff') ? 'Return to Agent' : status.badge || (mode==='complete'?'Completed':'Your turn');
+      const badge = status.badge || (mode==='complete'?'Completed':'Your turn');
       if (controlBadge.textContent !== badge) controlBadge.textContent = badge;
       element.querySelector('.island-heading').textContent = status.badge || (mode === 'paused' ? 'Agent paused' : mode === 'complete' ? 'Task completed' : mode === 'manual' ? 'You are in control' : 'Agent working');
       const title = element.querySelector('#island-title');
@@ -137,8 +135,7 @@ export function mountNaturalIsland(element, icon) {
           dismissTimer = setTimeout(() => {dismissed = true; reshape('closed');}, 2600);
         }
       }
-      reshape(mode === 'idle' || dismissed ? 'closed' : shape === 'expanded' && !returning ? 'expanded' : 'compact', returning && shape === 'expanded');
-      if (returning && changed) contentMotion?.cancel();
+      reshape(mode === 'idle' || dismissed ? 'closed' : shape === 'expanded' ? 'expanded' : 'compact');
     },
   };
 }

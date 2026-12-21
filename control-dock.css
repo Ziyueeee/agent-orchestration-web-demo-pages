@@ -95,10 +95,17 @@
   box-shadow:0 10px 22px #00000005,0 40px 40px #00000005,0 91px 54px #00000003;
   backdrop-filter:blur(17px); -webkit-backdrop-filter:blur(17px);
 }
-.dock-back { position:relative; width:16px; height:40px; }
-.dock-back::before { content:''; position:absolute; inset:0 -8px; }
+.dock-back {
+  position:relative; width:36px; height:36px; flex:0 0 36px;
+  padding:0; border:.5px solid #b8babf; border-radius:35px; background:transparent;
+  transition:background 140ms ease,transform 140ms ease;
+}
+.dock-back::before { content:''; position:absolute; inset:-4px; border-radius:inherit; }
 .dock-back img { width:16px; height:16px; }
-.dock-divider { width:.5px; height:20.525px; margin:0; background:#b8babf80; mix-blend-mode:multiply; }
+.dock-back:hover { background:#ffffffa6; }
+.dock-back:active { transform:scale(.96); }
+.dock-back:focus-visible { outline:2px solid #12192b; outline-offset:2px; }
+#take-control { flex:0 0 150px; }
 .dock-action {
   height:40px; min-width:0; padding:0 12px; gap:8px;
   border:.5px solid #b8babf; border-radius:12px;
